@@ -278,6 +278,10 @@ def build_poster() -> None:
         if sh.name not in keep_names:
             sp = sh._element
             sp.getparent().remove(sp)
+        elif sh.name == "Google Shape;91;p13" and sh.has_text_frame:
+            sh.text_frame.paragraphs[0].runs[0].text = "MDS5110  Natural Language Processing"
+        elif sh.name == "Google Shape;92;p13" and sh.has_text_frame:
+            sh.text_frame.paragraphs[0].runs[0].text = "NLP Course of CUHK-SZ"
 
     canvas = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.0), Inches(2.97), Inches(16.54), Inches(20.07))
     canvas.fill.solid()
