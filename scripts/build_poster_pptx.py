@@ -311,8 +311,8 @@ def build_poster() -> None:
     tfm = tb_meta.text_frame
     tfm.word_wrap = True
     meta_lines = [
-        [("Authors: ", C_INK, True, None), ("[TODO: Member 1, Member 2]", C_TODO, False, None), ("   ·   ", C_MUTED, False, None), ("Student IDs: ", C_INK, True, None), ("[TODO: Student IDs]", C_TODO, False, None)],
-        [("Email: ", C_INK, True, None), ("[TODO: member1@link.cuhk.edu.cn]", C_TODO, False, None), ("   ·   ", C_MUTED, False, None), ("Code & Data: ", C_INK, True, None), (REPO_URL, C_NAVY, True, REPO_URL)],
+        [("Authors: ", C_INK, True, None), ("Haoyu Lin, Tengxin Li", C_BODY, False, None), ("   ·   ", C_MUTED, False, None), ("Student IDs: ", C_INK, True, None), ("226040381, 226040371", C_BODY, False, None)],
+        [("Email: ", C_INK, True, None), ("226040381@link.cuhk.edu.cn", C_BODY, False, None), ("   ·   ", C_MUTED, False, None), ("Code & Data: ", C_INK, True, None), (REPO_URL, C_NAVY, True, REPO_URL)],
     ]
     for idx, segs in enumerate(meta_lines):
         pm = tfm.paragraphs[0] if idx == 0 else tfm.add_paragraph()

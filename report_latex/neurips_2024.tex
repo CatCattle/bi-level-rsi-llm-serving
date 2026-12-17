@@ -31,7 +31,7 @@
   linkcolor=linkblue,
   citecolor=linkblue,
   urlcolor=linkblue,
-  pdfauthor={Member 1 Name and Member 2 Name},
+  pdfauthor={Haoyu Lin and Tengxin Li},
   pdftitle={Bi-Level Recursive Self-Improvement for Low-Budget LLM Serving Auto-Tuning}
 }
 
@@ -49,13 +49,13 @@
 \title{Bi-Level Recursive Self-Improvement for Low-Budget\\LLM Serving Configuration Auto-Tuning}
 
 \author{%
-  \todo{Member 1 Name} \\
-  \todo{Department / University} \\
-  \texttt{\todo{member1@university.edu}}
+  Haoyu Lin (226040381) \\
+  The Chinese University of Hong Kong, Shenzhen \\
+  \texttt{226040381@link.cuhk.edu.cn}
   \And
-  \todo{Member 2 Name} \\
-  \todo{Department / University} \\
-  \texttt{\todo{member2@university.edu}}
+  Tengxin Li (226040371) \\
+  The Chinese University of Hong Kong, Shenzhen \\
+  \texttt{226040371@link.cuhk.edu.cn}
 }
 
 \date{}
@@ -257,8 +257,8 @@ Across 1,438 real hardware runs spanning Ascend 910C, NVIDIA A100-40GB, and NVID
     \rowcolor{headtint}
     Member & Responsibilities & Ratio \\
     \midrule
-    \todo{Member 1} & Co-designed Bi-Level RSI; built and executed \textbf{Testbed~A} (960 real runs across Huawei Ascend 910C 7B/14B and NVIDIA A100-40GB 7B); conducted platform-stack matched-pair analysis, 7B$\to$14B transfer, overload stress audits, and unified 6-page report \& poster integration. & 50\% \\
-    \todo{Member 2} & Co-designed Bi-Level RSI; built and executed \textbf{Testbed~B} (478 real runs on NVIDIA Tesla T4 3B); implemented static AST + \texttt{python -I} sandbox, smooth sigmoid routing, exact Prometheus telemetry, $3\times 3$ speculative sweep, 5-group factorial control, and \textbf{Search-Time Margin-Aware RSI} blind evaluation. & 50\% \\
+    Haoyu Lin & Co-designed Bi-Level RSI; built and executed \textbf{Testbed~A} (960 real runs across Huawei Ascend 910C 7B/14B and NVIDIA A100-40GB 7B); conducted platform-stack matched-pair analysis, 7B$\to$14B transfer, overload stress audits, and unified 6-page report \& poster integration. & 50\% \\
+    Tengxin Li & Co-designed Bi-Level RSI; built and executed \textbf{Testbed~B} (478 real runs on NVIDIA Tesla T4 3B); implemented static AST + \texttt{python -I} sandbox, smooth sigmoid routing, exact Prometheus telemetry, $3\times 3$ speculative sweep, 5-group factorial control, and \textbf{Search-Time Margin-Aware RSI} blind evaluation. & 50\% \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -266,8 +266,8 @@ Across 1,438 real hardware runs spanning Ascend 910C, NVIDIA A100-40GB, and NVID
 \section*{Reproducibility Checklist}
 {\raggedright
 \begin{itemize}[leftmargin=1.4em, itemsep=2pt]
-  \item \textbf{Testbed A Artifacts (960 runs):} Source modules (\texttt{f9\_rsi/}), experiment harnesses (\texttt{scripts/}), frozen rules and rankers (\texttt{results/real\_910c\_v3/rsi\_generations/}, \texttt{results/conf\_14b/rsi\_adapt/}), 901 cached Dev records (344 Phase-1 + 557 Phase-2), 59 Phase-2 Sealed records (excluding 7 archived Phase-1 sealed checks), and sanitized server-log evidence (\texttt{results/extracted\_server\_log\_evidence.json}) are prepared for public GitHub release (\todo{insert public GitHub repo URL}). Original Phase-2 W5/W6 step-level trajectory files and rejected candidate pools were not retained (the current harness logs trajectories for future runs).
-  \item \textbf{Testbed B Artifacts (478 runs):} Full source (\texttt{schema.py}, \texttt{immutable\_eval/}, \texttt{agent/}, \texttt{agent/margin\_aware.py}, \texttt{baselines/followup\_methods.py}, \texttt{run\_suite.py}, \texttt{run\_followup.py}), 15 passing unit tests (\texttt{tests/}), deterministic trace generators, quarantined caches (338 Standard 2-vCPU T4 runs + 140 High-RAM 8-vCPU T4 runs; 387 unique Dev records + 91 sealed, factorial, and speculative-sweep runs $= 478$), and frozen $v_0$--$v_4$ artifacts are maintained by Member~2 for merged public release; unified plotting scripts currently read Testbed~B summary values transcribed from Member~2's archived audit tables pending repository merge.
+  \item \textbf{Testbed A Artifacts (960 runs):} Source modules (\texttt{f9\_rsi/}), experiment harnesses (\texttt{scripts/}), frozen rules and rankers (\texttt{results/real\_910c\_v3/rsi\_generations/}, \texttt{results/conf\_14b/rsi\_adapt/}), 901 cached Dev records (344 Phase-1 + 557 Phase-2), 59 Phase-2 Sealed records (excluding 7 archived Phase-1 sealed checks), and sanitized server-log evidence (\texttt{results/extracted\_server\_log\_evidence.json}) are publicly released at \url{https://github.com/CatCattle/bi-level-rsi-llm-serving}. Original Phase-2 W5/W6 step-level trajectory files and rejected candidate pools were not retained (the current harness logs trajectories for future runs).
+  \item \textbf{Testbed B Artifacts (478 runs):} Full source (\texttt{schema.py}, \texttt{immutable\_eval/}, \texttt{agent/}, \texttt{agent/margin\_aware.py}, \texttt{baselines/followup\_methods.py}, \texttt{run\_suite.py}, \texttt{run\_followup.py}), 15 passing unit tests (\texttt{tests/}), deterministic trace generators, quarantined caches (338 Standard 2-vCPU T4 runs + 140 High-RAM 8-vCPU T4 runs; 387 unique Dev records + 91 sealed, factorial, and speculative-sweep runs $= 478$), and frozen $v_0$--$v_4$ artifacts are maintained by Tengxin Li for merged release in the same repository; unified plotting scripts currently read Testbed~B summary values transcribed from archived audit tables pending repository merge.
   \item \textbf{Environments \& Models:} Testbed~A: Ascend 910C (Atlas 800T A3, 64\,GB HBM/die, driver \texttt{26.0.rc1}, \texttt{vllm-ascend:v0.30.0rc1-a3}, vLLM~0.30.0, \texttt{optuna==5.1.0}); NVIDIA A100-SXM4-40GB (driver \texttt{580.82.07}, CUDA~13.0, PyTorch~2.14.0, vLLM~0.35.0); models \texttt{Qwen/Qwen2.5-7B-Instruct} and \texttt{14B-Instruct} (BF16). Testbed~B: Google Colab NVIDIA Tesla T4 (15\,GB, Turing SM 7.5), Python~3.12/3.13, vLLM~0.35.0, Optuna, \texttt{Qwen/Qwen2.5-3B-Instruct} (FP16). Both testbeds used DeepSeek via moving API alias \texttt{deepseek-flash}.
   \item \textbf{Figure Regeneration:} Unified report figures (\cref{fig:pipeline,fig:dual_polarity,fig:closing_cliff,fig:app_t4_ladder}) regenerate via \texttt{uv run python scripts/plot\_unified\_figures.py}; Testbed~A supplementary figures regenerate via \texttt{uv run python scripts/plot\_final\_figures.py}.
 \end{itemize}
