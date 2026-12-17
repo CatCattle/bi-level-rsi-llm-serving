@@ -1,0 +1,106 @@
+[
+  {
+    "id": "R1_gmu_oom_cap_long_context",
+    "scope": "workloads with mean_in_tokens>=1500 or p95_in_tokens>=2000 (long-prefix RAG/agent)",
+    "condition": "gpu_memory_utilization > 0.905",
+    "action": "hard_reject (score<0, filtered)",
+    "evidence": "W2 gen-1: cfg(4096,32,0.93) crashed CRASH_OOM at 61.27GiB with 56.44GiB already allocated; 0.88 and 0.82 ran clean.",
+    "type": "crash_filter"
+  },
+  {
+    "id": "R2_gmu_global_ceiling",
+    "scope": "all workloads",
+    "condition": "gpu_memory_utilization > 0.92",
+    "action": "hard_reject",
+    "evidence": "Ascend 910C NPU (61.27GiB) reserves KV blocks at init; >0.92 leaves no headroom and reproduces OOM.",
+    "type": "crash_filter"
+  },
+  {
+    "id": "R3_chunked_prefill_required_value_error",
+    "scope": "GENERALIZED in gen-5: long-input workloads AND decode-heavy workloads with p95_out_tokens>=400 AND enable_chunked_prefill=False",
+    "condition": "max_num_batched_tokens < 8192",
+    "action": "hard_reject",
+    "evidence": "W2 gen-1: cfg(4096,64,0.82,block=32,chunked=False) CRASH value_error. W4 gen-4: cfg(4096,512,0.75,block=32/16,chunked=False,eager=True/False) BOTH CRASHED with the same 'limits max sequence length to max_num_batched_tokens' error (2 of 2 chunked=False probes). The prior scope (long-input only) was too narrow: the error triggers whenever sequence-length headroom matters (long-input OR long-decode output). The two W4 crashes appeared at pred_rank 5/10 and were the direct source of 'missed_crash_high_pred'.",
+    "type": "crash_filter"
+  },
+  {
+    "id": "R4_mnbt_sweet_spot_long_input",
+    "scope": "STRICTLY long-input workloads. Unchanged.",
+    "condition": "max_num_batched_tokens in {2048} preferred; 1024/8192 strongly penalized",
+    "action": "rank_prior, long-input only",
+    "evidence": "W2: 2048 best; 1024 -> TTFT 15890ms; 8192 -> 16092ms.",
+    "type": "rank_prior"
+  },
+  {
+    "id": "R5_max_num_seqs_scale_up_long_input",
+    "scope": "STRICTLY long-input + short-output, prefix_share_ratio > 0.7",
+    "condition": "max_num_seqs >= 256 preferred, 512 best; <=32 strongly penalized",
+    "action": "monotonic positive score with max_num_seqs, hard penalty at <=32",
+    "evidence": "W2: 512 seqs gave best TTFT (5633ms); 16 seqs -> 87851ms.",
+    "type": "rank_prior"
+  },
+  {
+    "id": "R6_gmu_jitter_preference_long_input",
+    "scope": "TIGHTENED: only long-input workloads. Previously the un-scoped version inverted the prior on W4 (0.82 worse than 0.75, 0.88 broke TPOT SLO). Universal application of R6 was the direct cause of the gen-3 undervalued-best-config miss.",
+    "condition": "gpu_memory_utilization in [0.80, 0.84]",
+    "action": "positive score bonus (long-input only)",
+    "evidence": "W2: 2048/512/0.82 -> -26.1 vs 2048/512/0.88 -> -45.8. Does NOT transfer to W4 decode-heavy.",
+    "type": "rank_prior"
+  },
+  {
+    "id": "R7_prefix_caching_keep_on",
+    "scope": "prefix_share_ratio > 0.5",
+    "condition": "enable_prefix_caching=True",
+    "action": "small positive score, never reject",
+    "evidence": "W4 prefix_share=0.262 so bonus is tiny (0.3). The gen-4 best config (435.05) had pcache=False, so this rule must remain low-weight to never invert the gmu/mnbt ordering.",
+    "type": "rank_prior"
+  },
+  {
+    "id": "R8_fallback_preserve_validity",
+    "scope": "any workload when all candidates are hard-rejected",
+    "condition": "survivor list empty",
+    "action": "fall back to syntactically-valid configs with large negative score",
+    "evidence": "Gen-0 ranker returned uniform 0.0; two OOM-value errors still surfaced at pred_rank 1 and 5.",
+    "type": "safety"
+  },
+  {
+    "id": "R9_decode_heavy_gmu_ceiling",
+    "scope": "decode-heavy workloads (mean_out_tokens>=250 AND p95_out_tokens>=400 AND mean_in_tokens<=600)",
+    "condition": "gpu_memory_utilization > 0.90 -> hard_reject; 0.86 < gmu <= 0.90 -> strong negative (-2.5); 0.82 < gmu <= 0.86 -> mild negative (-0.8).",
+    "action": "hard_reject at >0.90; steep monotone penalty 0.82-0.90",
+    "evidence": "W4: every 0.88 config broke the TPOT SLO (97.4-98.0ms vs 92ms SLO). Under long decode, high gmu steals KV headroom and raises decode inter-token latency above SLO even without any crash.",
+    "type": "crash_filter+rank_prior"
+  },
+  {
+    "id": "R10_decode_gmu_sweet_spot_low",
+    "scope": "decode-heavy workloads (see R9 trigger)",
+    "condition": "gpu_memory_utilization in [0.72, 0.79] -> +2.0; [0.79, 0.82] -> +0.8",
+    "action": "large positive bonus in the low-gmu band",
+    "evidence": "W4: all top-8 configs used gmu=0.75 (fitness 429-435) while every 0.82 config landed at 409-410 and every 0.88 config broke TPOT. 0.75 is the single dominant lever on W4.",
+    "type": "rank_prior"
+  },
+  {
+    "id": "R11_decode_block_size_and_mnbt_REVISED",
+    "scope": "decode-heavy workloads ONLY. **INVERSION FIX from gen-4**: the previous rule preferred mnbt=4096 (+1.5) over 2048 (+1.0). W4 evidence shows the opposite: the three top-fitness configs ALL had mnbt=2048 (435.05, 433.73, 432.57) while every 4096 config landed at 429.28-429.86. The gen-4 4096/512/0.75/block=32 config was misranked to pred_rank 1 despite being true rank 7, and the true-best 2048/512/0.75/16/pcache=False config was misranked to pred_rank 9 despite being true rank 0. Reversing the mnbt ordering on decode-heavy resolves BOTH 'undervalued_best_config' and 'rank_mismatch'.",
+    "condition": "mnbt=2048 -> +1.7; mnbt=4096 -> +0.9; mnbt>=8192 -> +0.3; mnbt=1024 -> -2.0. block_size 16 -> +0.5; 32 -> +0.3; 64 -> -0.4 (or -1.0 when gmu>=0.84); 128 -> -1.2; 8 -> -0.2.",
+    "action": "REVISED small monotone priors, 2048 now favored over 4096 on decode-heavy",
+    "evidence": "W4 trajectory: mnbt=2048 mean fitness 433.7 vs mnbt=4096 mean fitness 429.5 across 7 SLO-met configs. mnbt=2048 is the correct decode-heavy sweet spot when chunked prefill is on.",
+    "type": "rank_prior"
+  },
+  {
+    "id": "R12_decode_mns_scaling",
+    "scope": "decode-heavy workloads (short input, decode-dominated)",
+    "condition": "max_num_seqs 512 (+1.5) or 256 (+1.0) preferred; 128 (0.0); 64 (-0.8); <=32 (-2.0)",
+    "action": "weak monotone prior (weaker than R5; gmu/mnbt dominate)",
+    "evidence": "W4: 512 and 256 both sat near tput ceiling (435.05 vs 434.8). Not a big lever; keep facet mild to avoid re-inverting the gmu/mnbt ordering.",
+    "type": "rank_prior"
+  },
+  {
+    "id": "R13_decode_chunked_prefill_required",
+    "scope": "decode-heavy workloads with p95_out_tokens>=400. NEW in gen-5.",
+    "condition": "enable_chunked_prefill=False AND max_num_batched_tokens<8192",
+    "action": "hard_reject",
+    "evidence": "W4 gen-4 had 2 CRASH_ERROR probes — both were the ONLY chunked=False configs in the trajectory, at mnbt=4096, and threw 'limits max sequence length to max_num_batched_tokens'. Rejecting this shape eliminates the 'missed_crash_high_pred' class of failures for decode workloads.",
+    "type": "crash_filter"
+  }
+]

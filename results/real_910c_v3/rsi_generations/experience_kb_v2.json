@@ -1,0 +1,66 @@
+[
+  {
+    "id": "R1_gmu_oom_cap_long_context",
+    "scope": "workloads with mean_in_tokens>=1500 or p95_in_tokens>=2000 (long-prefix RAG/agent)",
+    "condition": "gpu_memory_utilization > 0.905",
+    "action": "hard_reject (score<0, filtered)",
+    "evidence": "W2 gen-1: cfg(4096,32,0.93) crashed CRASH_OOM at 61.27GiB with 56.44GiB already allocated; 0.88 and 0.82 ran clean.",
+    "type": "crash_filter"
+  },
+  {
+    "id": "R2_gmu_global_ceiling",
+    "scope": "all workloads",
+    "condition": "gpu_memory_utilization > 0.92",
+    "action": "hard_reject",
+    "evidence": "Ascend 910C NPU (61.27GiB) reserves KV blocks at init; >0.92 leaves no headroom and reproduces OOM.",
+    "type": "crash_filter"
+  },
+  {
+    "id": "R3_chunked_prefill_required_long_input",
+    "scope": "long-input workloads (same trigger as R1) AND enable_chunked_prefill=False",
+    "condition": "max_num_batched_tokens < 8192",
+    "action": "hard_reject",
+    "evidence": "W2 gen-1: cfg(4096,64,0.82,block=32,chunked=False) -> CRASH_ERROR 'value_error: limits max sequence length to max_num_batched_tokens'. p95_in=3087 with chunked off still exceeded effective max_model_len.",
+    "type": "crash_filter"
+  },
+  {
+    "id": "R4_mnbt_sweet_spot_2048",
+    "scope": "long-input workloads with p95_in_tokens ~ 2-4k",
+    "condition": "max_num_batched_tokens ∈ {1024, 4096, 8192}",
+    "action": "strong_negative_score (2048 is best; 1024 -> shutdown TTFT blow-up; 8192 -> no gain, wasted warmup budget)",
+    "evidence": "W2: 2048/512/0.82 fitness=-26.1 (best); 1024/512/0.82 fitness=-254.1 (TTFT 15890ms); 8192/64/0.88 fitness=-258.6 (TTFT 16092ms); 4096/16/0.88 fitness=-1853 (TTFT 87851ms).",
+    "type": "rank_prior"
+  },
+  {
+    "id": "R5_max_num_seqs_scale_up",
+    "scope": "long-input + short-output, prefix_share_ratio > 0.7",
+    "condition": "max_num_seqs >= 256 preferred, 512 best; <=32 strongly penalized",
+    "action": "monotonic positive score with max_num_seqs, hard penalty at <=32",
+    "evidence": "W2: 512 seqs gave best TTFT (5633ms); 16 seqs -> 87851ms; 32 seqs -> OOM/crash. Short-output means KV pressure is bounded by batched-token cap, not seq count.",
+    "type": "rank_prior"
+  },
+  {
+    "id": "R6_gmu_jitter_preference",
+    "scope": "long-input workloads",
+    "condition": "gpu_memory_utilization in [0.80, 0.84]",
+    "action": "positive score bonus (0.82 beat 0.88 at same mnbt/mns: -26.1 vs -45.8)",
+    "evidence": "W2: 2048/512/0.82 -> -26.1 vs 2048/512/0.88 -> -45.8; 2048/128/0.90 -> -68.4 vs 2048/128/0.88 -> -62.6.",
+    "type": "rank_prior"
+  },
+  {
+    "id": "R7_prefix_caching_keep_on",
+    "scope": "prefix_share_ratio > 0.5",
+    "condition": "enable_prefix_caching=True",
+    "action": "small positive score, never reject (no observed failure)",
+    "evidence": "All OK runs in W2 used prefix caching; disabling it would blow TTFT with 0.80 prefix share. Low-risk knob.",
+    "type": "rank_prior"
+  },
+  {
+    "id": "R8_fallback_preserve_validity",
+    "scope": "any workload when all candidates are hard-rejected",
+    "condition": "survivor list empty",
+    "action": "fall back to syntactically-valid configs with large negative score (never return empty list silently crushing exploration)",
+    "evidence": "Gen-0 ranker returned uniform 0.0 for all valid configs; two OOM-value errors still surfaced at pred_rank 1 and 5. Guarding exploration avoids wasting a full gen on zero candidates.",
+    "type": "safety"
+  }
+]

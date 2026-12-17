@@ -1,0 +1,162 @@
+=== STAGE 0: Auto-Calibrating NVIDIA A100 SLO Thresholds ===
+  [Calib W5_confirmatory] Default        | status=OK         | tput= 1006.0 | ttft= 491.4ms | tpot= 33.3ms
+  [Calib W5_confirmatory] HighBatch_90   | status=OK         | tput= 1005.9 | ttft= 419.9ms | tpot= 33.6ms
+  [Calib W5_confirmatory] Balanced_82    | status=OK         | tput= 1006.1 | ttft= 478.5ms | tpot= 33.6ms
+  -> Locked A100 SLO for W5_confirmatory: TTFT <= 503.9ms, TPOT <= 38.3ms
+  [Calib W6_unseen_decode] Default        | status=OK         | tput= 1846.5 | ttft=  88.3ms | tpot= 16.0ms
+  [Calib W6_unseen_decode] HighBatch_90   | status=OK         | tput= 1846.3 | ttft=  85.3ms | tpot= 15.9ms
+  [Calib W6_unseen_decode] Balanced_82    | status=OK         | tput= 1847.7 | ttft=  84.6ms | tpot= 15.9ms
+  -> Locked A100 SLO for W6_unseen_decode: TTFT <= 101.5ms, TPOT <= 18.3ms
+
+=== STAGE 1: A100 Baselines on W5_confirmatory (budget=12, seeds=2) ===
+  [Stage 1] A100_Default done
+  [Stage 1] A100_Random_Safe done
+  [Stage 1] A100_Static_Rules done
+  [Stage 1] A100_Optuna_TPE done
+  [Stage 1] A100_Optuna_TPE_Safe done
+
+=== STAGE 2: Zero-Shot Direct Transfer (Ascend 910C v4 -> NVIDIA A100) ===
+    [W5_confirmatory] step  1/12 | status=OK          | slo=True  | tput=1006.0 | ttft= 496.5ms | tpot= 33.2ms | fit= 1006.0 | cache=False
+    [W5_confirmatory] step  2/12 | status=OK          | slo=True  | tput=1006.2 | ttft= 485.9ms | tpot= 33.3ms | fit= 1006.2 | cache=False
+    [W5_confirmatory] step  3/12 | status=OK          | slo=True  | tput=1006.1 | ttft= 491.9ms | tpot= 33.5ms | fit= 1006.1 | cache=False
+    [W5_confirmatory] step  4/12 | status=OK          | slo=False | tput= 889.9 | ttft= 585.2ms | tpot= 61.8ms | fit=   -0.4 | cache=False
+    [W5_confirmatory] step  5/12 | status=OK          | slo=True  | tput=1006.2 | ttft= 489.4ms | tpot= 33.2ms | fit= 1006.2 | cache=False
+    [W5_confirmatory] step  6/12 | status=OK          | slo=True  | tput=1006.3 | ttft= 490.3ms | tpot= 33.4ms | fit= 1006.3 | cache=False
+    [W5_confirmatory] step  7/12 | status=OK          | slo=True  | tput=1006.5 | ttft= 497.3ms | tpot= 33.9ms | fit= 1006.5 | cache=False
+    [W5_confirmatory] step  8/12 | status=OK          | slo=False | tput=1005.9 | ttft= 550.3ms | tpot= 41.4ms | fit=   -0.1 | cache=False
+    [W5_confirmatory] step  9/12 | status=OK          | slo=True  | tput=1006.1 | ttft= 497.8ms | tpot= 33.4ms | fit= 1006.1 | cache=False
+    [W5_confirmatory] step 10/12 | status=OK          | slo=True  | tput=1006.3 | ttft= 493.9ms | tpot= 33.1ms | fit= 1006.3 | cache=False
+    [W5_confirmatory] step 11/12 | status=OK          | slo=True  | tput=1006.3 | ttft= 492.9ms | tpot= 33.4ms | fit= 1006.3 | cache=False
+    [W5_confirmatory] step 12/12 | status=OK          | slo=False | tput= 886.6 | ttft= 634.1ms | tpot= 73.2ms | fit=   -0.5 | cache=False
+    [W5_confirmatory] step  1/12 | status=OK          | slo=True  | tput=1006.0 | ttft= 496.5ms | tpot= 33.2ms | fit= 1006.0 | cache=True
+    [W5_confirmatory] step  2/12 | status=OK          | slo=True  | tput=1006.3 | ttft= 493.9ms | tpot= 33.1ms | fit= 1006.3 | cache=True
+    [W5_confirmatory] step  3/12 | status=OK          | slo=True  | tput=1006.2 | ttft= 485.9ms | tpot= 33.3ms | fit= 1006.2 | cache=True
+    [W5_confirmatory] step  4/12 | status=OK          | slo=True  | tput=1005.9 | ttft= 491.4ms | tpot= 33.3ms | fit= 1005.9 | cache=False
+    [W5_confirmatory] step  5/12 | status=OK          | slo=True  | tput=1006.4 | ttft= 484.2ms | tpot= 33.3ms | fit= 1006.3 | cache=False
+    [W5_confirmatory] step  6/12 | status=OK          | slo=True  | tput=1006.1 | ttft= 491.9ms | tpot= 33.5ms | fit= 1006.1 | cache=True
+    [W5_confirmatory] step  7/12 | status=OK          | slo=True  | tput=1006.3 | ttft= 492.9ms | tpot= 33.4ms | fit= 1006.3 | cache=True
+    [W5_confirmatory] step  8/12 | status=OK          | slo=True  | tput=1006.2 | ttft= 489.4ms | tpot= 33.2ms | fit= 1006.2 | cache=True
+    [W5_confirmatory] step  9/12 | status=OK          | slo=True  | tput=1006.3 | ttft= 490.3ms | tpot= 33.4ms | fit= 1006.3 | cache=True
+    [W5_confirmatory] step 10/12 | status=OK          | slo=True  | tput=1005.9 | ttft= 487.2ms | tpot= 33.4ms | fit= 1005.9 | cache=False
+    [W5_confirmatory] step 11/12 | status=OK          | slo=True  | tput=1006.5 | ttft= 497.1ms | tpot= 33.6ms | fit= 1006.5 | cache=False
+    [W5_confirmatory] step 12/12 | status=OK          | slo=False | tput=1006.2 | ttft= 545.8ms | tpot= 41.2ms | fit=   -0.1 | cache=False
+    [W5_confirmatory][ZeroLLM] step  1/12 | status=OK          | slo=False | tput= 890.7 | ttft= 617.8ms | tpot= 61.2ms | fit=   -0.5 | cache=False
+    [W5_confirmatory][ZeroLLM] step  2/12 | status=OK          | slo=False | tput= 890.5 | ttft= 584.2ms | tpot= 61.1ms | fit=   -0.4 | cache=False
+    [W5_confirmatory][ZeroLLM] step  3/12 | status=OK          | slo=True  | tput=1006.0 | ttft= 496.5ms | tpot= 33.2ms | fit= 1006.0 | cache=True
+    [W5_confirmatory][ZeroLLM] step  4/12 | status=OK          | slo=False | tput= 887.7 | ttft= 628.6ms | tpot= 61.1ms | fit=   -0.5 | cache=False
+    [W5_confirmatory][ZeroLLM] step  5/12 | status=OK          | slo=False | tput= 889.9 | ttft= 585.2ms | tpot= 61.8ms | fit=   -0.4 | cache=True
+    [W5_confirmatory][ZeroLLM] step  6/12 | status=OK          | slo=True  | tput=1006.1 | ttft= 491.9ms | tpot= 33.5ms | fit= 1006.1 | cache=True
+    [W5_confirmatory][ZeroLLM] step  7/12 | status=OK          | slo=True  | tput=1006.5 | ttft= 497.3ms | tpot= 33.9ms | fit= 1006.5 | cache=True
+    [W5_confirmatory][ZeroLLM] step  8/12 | status=OK          | slo=True  | tput=1006.2 | ttft= 485.9ms | tpot= 33.3ms | fit= 1006.2 | cache=True
+    [W5_confirmatory][ZeroLLM] step  9/12 | status=OK          | slo=True  | tput=1006.3 | ttft= 492.9ms | tpot= 33.4ms | fit= 1006.3 | cache=True
+    [W5_confirmatory][ZeroLLM] step 10/12 | status=OK          | slo=False | tput=1005.9 | ttft= 547.1ms | tpot= 41.3ms | fit=   -0.1 | cache=False
+    [W5_confirmatory][ZeroLLM] step 11/12 | status=OK          | slo=False | tput= 888.4 | ttft= 643.0ms | tpot= 72.8ms | fit=   -0.5 | cache=False
+    [W5_confirmatory][ZeroLLM] step 12/12 | status=OK          | slo=False | tput= 889.9 | ttft= 583.9ms | tpot= 61.0ms | fit=   -0.4 | cache=False
+    [W5_confirmatory][ZeroLLM] step  1/12 | status=OK          | slo=True  | tput=1006.0 | ttft= 496.5ms | tpot= 33.2ms | fit= 1006.0 | cache=True
+    [W5_confirmatory][ZeroLLM] step  2/12 | status=OK          | slo=True  | tput=1006.5 | ttft= 497.3ms | tpot= 33.9ms | fit= 1006.5 | cache=True
+    [W5_confirmatory][ZeroLLM] step  3/12 | status=OK          | slo=False | tput= 889.9 | ttft= 585.2ms | tpot= 61.8ms | fit=   -0.4 | cache=True
+    [W5_confirmatory][ZeroLLM] step  4/12 | status=OK          | slo=False | tput= 890.5 | ttft= 584.2ms | tpot= 61.1ms | fit=   -0.4 | cache=True
+    [W5_confirmatory][ZeroLLM] step  5/12 | status=OK          | slo=False | tput= 887.7 | ttft= 628.6ms | tpot= 61.1ms | fit=   -0.5 | cache=True
+    [W5_confirmatory][ZeroLLM] step  6/12 | status=OK          | slo=True  | tput=1006.1 | ttft= 491.9ms | tpot= 33.5ms | fit= 1006.1 | cache=True
+    [W5_confirmatory][ZeroLLM] step  7/12 | status=OK          | slo=True  | tput=1006.2 | ttft= 485.9ms | tpot= 33.3ms | fit= 1006.2 | cache=True
+    [W5_confirmatory][ZeroLLM] step  8/12 | status=OK          | slo=False | tput= 890.7 | ttft= 617.8ms | tpot= 61.2ms | fit=   -0.5 | cache=True
+    [W5_confirmatory][ZeroLLM] step  9/12 | status=OK          | slo=True  | tput=1006.3 | ttft= 492.9ms | tpot= 33.4ms | fit= 1006.3 | cache=True
+    [W5_confirmatory][ZeroLLM] step 10/12 | status=OK          | slo=False | tput= 892.7 | ttft= 583.0ms | tpot= 60.8ms | fit=   -0.4 | cache=False
+    [W5_confirmatory][ZeroLLM] step 11/12 | status=OK          | slo=False | tput= 888.7 | ttft= 598.4ms | tpot= 61.7ms | fit=   -0.4 | cache=False
+    [W5_confirmatory][ZeroLLM] step 12/12 | status=OK          | slo=False | tput= 890.4 | ttft= 621.7ms | tpot= 61.0ms | fit=   -0.5 | cache=False
+
+=== STAGE 3: 1-Step Cross-Hardware Outer RSI Adaptation on W6_unseen_decode (v4_910C -> v5_A100) ===
+    [W6_unseen_decode] step  1/12 | status=OK          | slo=True  | tput=1846.6 | ttft=  85.8ms | tpot= 15.9ms | fit= 1846.6 | cache=False
+    [W6_unseen_decode] step  2/12 | status=OK          | slo=True  | tput=1846.6 | ttft=  85.7ms | tpot= 16.0ms | fit= 1846.6 | cache=False
+    [W6_unseen_decode] step  3/12 | status=OK          | slo=True  | tput=1847.4 | ttft=  84.5ms | tpot= 15.9ms | fit= 1847.4 | cache=False
+    [W6_unseen_decode] step  4/12 | status=OK          | slo=True  | tput=1846.6 | ttft=  88.7ms | tpot= 15.9ms | fit= 1846.6 | cache=False
+    [W6_unseen_decode] step  5/12 | status=OK          | slo=False | tput=1306.5 | ttft= 138.4ms | tpot= 40.7ms | fit=   -0.6 | cache=False
+    [W6_unseen_decode] step  6/12 | status=OK          | slo=True  | tput=1847.2 | ttft=  84.4ms | tpot= 15.9ms | fit= 1847.3 | cache=False
+    [W6_unseen_decode] step  7/12 | status=OK          | slo=True  | tput=1845.9 | ttft=  87.3ms | tpot= 15.9ms | fit= 1845.9 | cache=False
+    [W6_unseen_decode] step  8/12 | status=OK          | slo=True  | tput=1847.8 | ttft=  88.3ms | tpot= 16.0ms | fit= 1847.8 | cache=False
+    [W6_unseen_decode] step  9/12 | status=OK          | slo=True  | tput=1847.2 | ttft=  90.1ms | tpot= 16.2ms | fit= 1847.2 | cache=False
+    [W6_unseen_decode] step 10/12 | status=OK          | slo=True  | tput=1846.8 | ttft=  89.0ms | tpot= 16.2ms | fit= 1846.8 | cache=False
+    [W6_unseen_decode] step 11/12 | status=OK          | slo=True  | tput=1846.9 | ttft=  85.5ms | tpot= 16.0ms | fit= 1846.9 | cache=False
+    [W6_unseen_decode] step 12/12 | status=OK          | slo=True  | tput=1847.7 | ttft=  84.6ms | tpot= 15.9ms | fit= 1847.7 | cache=True
+  [WARN] LLM evolve_experience_and_ranker parse/network error: Missing `def rank_and_filter` in output (len=7146)
+  [WARN] LLM evolve_experience_and_ranker parse/network error: Missing `def rank_and_filter` in output (len=13619)
+  [WARN] LLM evolve_experience_and_ranker parse/network error: Missing `def rank_and_filter` in output (len=18739)
+  A100 Gen v5 | accepted=False | tau: -0.574 -> -0.574 | rules=12
+    [W5_confirmatory] step  1/12 | status=OK          | slo=True  | tput=1006.3 | ttft= 493.9ms | tpot= 33.1ms | fit= 1006.3 | cache=True
+    [W5_confirmatory] step  2/12 | status=OK          | slo=True  | tput=1006.2 | ttft= 485.9ms | tpot= 33.3ms | fit= 1006.2 | cache=True
+    [W5_confirmatory] step  3/12 | status=OK          | slo=True  | tput=1005.9 | ttft= 491.4ms | tpot= 33.3ms | fit= 1005.9 | cache=True
+    [W5_confirmatory] step  4/12 | status=OK          | slo=True  | tput=1006.0 | ttft= 496.5ms | tpot= 33.2ms | fit= 1006.0 | cache=True
+    [W5_confirmatory] step  5/12 | status=OK          | slo=True  | tput=1006.1 | ttft= 497.8ms | tpot= 33.4ms | fit= 1006.1 | cache=True
+    [W5_confirmatory] step  6/12 | status=OK          | slo=True  | tput=1006.3 | ttft= 490.3ms | tpot= 33.4ms | fit= 1006.3 | cache=True
+    [W5_confirmatory] step  7/12 | status=OK          | slo=True  | tput=1006.1 | ttft= 491.9ms | tpot= 33.5ms | fit= 1006.1 | cache=True
+    [W5_confirmatory] step  8/12 | status=OK          | slo=True  | tput=1006.1 | ttft= 437.6ms | tpot= 33.3ms | fit= 1006.1 | cache=False
+    [W5_confirmatory] step  9/12 | status=OK          | slo=True  | tput=1006.1 | ttft= 408.1ms | tpot= 33.2ms | fit= 1006.1 | cache=False
+    [W5_confirmatory] step 10/12 | status=OK          | slo=False | tput= 886.6 | ttft= 634.1ms | tpot= 73.2ms | fit=   -0.5 | cache=True
+    [W5_confirmatory] step 11/12 | status=OK          | slo=True  | tput=1006.2 | ttft= 489.4ms | tpot= 33.2ms | fit= 1006.2 | cache=True
+    [W5_confirmatory] step 12/12 | status=OK          | slo=True  | tput=1006.4 | ttft= 503.0ms | tpot= 33.5ms | fit= 1006.4 | cache=False
+    [W5_confirmatory] step  1/12 | status=OK          | slo=True  | tput=1006.3 | ttft= 493.9ms | tpot= 33.1ms | fit= 1006.3 | cache=True
+    [W5_confirmatory] step  2/12 | status=OK          | slo=True  | tput=1006.0 | ttft= 496.5ms | tpot= 33.2ms | fit= 1006.0 | cache=True
+    [W5_confirmatory] step  3/12 | status=OK          | slo=True  | tput=1006.2 | ttft= 485.9ms | tpot= 33.3ms | fit= 1006.2 | cache=True
+    [W5_confirmatory] step  4/12 | status=OK          | slo=True  | tput=1006.1 | ttft= 491.9ms | tpot= 33.5ms | fit= 1006.1 | cache=True
+    [W5_confirmatory] step  5/12 | status=OK          | slo=True  | tput=1005.9 | ttft= 491.4ms | tpot= 33.3ms | fit= 1005.9 | cache=True
+    [W5_confirmatory] step  6/12 | status=OK          | slo=True  | tput=1006.2 | ttft= 489.4ms | tpot= 33.2ms | fit= 1006.2 | cache=True
+    [W5_confirmatory] step  7/12 | status=OK          | slo=True  | tput=1006.3 | ttft= 490.3ms | tpot= 33.4ms | fit= 1006.3 | cache=True
+    [W5_confirmatory] step  8/12 | status=OK          | slo=True  | tput=1006.1 | ttft= 408.1ms | tpot= 33.2ms | fit= 1006.1 | cache=True
+    [W5_confirmatory] step  9/12 | status=OK          | slo=True  | tput=1006.1 | ttft= 486.4ms | tpot= 33.2ms | fit= 1006.1 | cache=False
+    [W5_confirmatory] step 10/12 | status=OK          | slo=False | tput= 889.9 | ttft= 585.2ms | tpot= 61.8ms | fit=   -0.4 | cache=True
+    [W5_confirmatory] step 11/12 | status=OK          | slo=True  | tput=1006.1 | ttft= 497.8ms | tpot= 33.4ms | fit= 1006.1 | cache=True
+    [W5_confirmatory] step 12/12 | status=OK          | slo=False | tput=1005.8 | ttft= 549.0ms | tpot= 42.5ms | fit=   -0.2 | cache=False
+    [W5_confirmatory][ZeroLLM] step  1/12 | status=OK          | slo=False | tput= 890.7 | ttft= 617.8ms | tpot= 61.2ms | fit=   -0.5 | cache=True
+    [W5_confirmatory][ZeroLLM] step  2/12 | status=OK          | slo=False | tput= 890.5 | ttft= 584.2ms | tpot= 61.1ms | fit=   -0.4 | cache=True
+    [W5_confirmatory][ZeroLLM] step  3/12 | status=OK          | slo=True  | tput=1006.0 | ttft= 496.5ms | tpot= 33.2ms | fit= 1006.0 | cache=True
+    [W5_confirmatory][ZeroLLM] step  4/12 | status=OK          | slo=False | tput= 887.7 | ttft= 628.6ms | tpot= 61.1ms | fit=   -0.5 | cache=True
+    [W5_confirmatory][ZeroLLM] step  5/12 | status=OK          | slo=False | tput= 889.9 | ttft= 585.2ms | tpot= 61.8ms | fit=   -0.4 | cache=True
+    [W5_confirmatory][ZeroLLM] step  6/12 | status=OK          | slo=True  | tput=1006.1 | ttft= 491.9ms | tpot= 33.5ms | fit= 1006.1 | cache=True
+    [W5_confirmatory][ZeroLLM] step  7/12 | status=OK          | slo=True  | tput=1006.5 | ttft= 497.3ms | tpot= 33.9ms | fit= 1006.5 | cache=True
+    [W5_confirmatory][ZeroLLM] step  8/12 | status=OK          | slo=True  | tput=1006.2 | ttft= 485.9ms | tpot= 33.3ms | fit= 1006.2 | cache=True
+    [W5_confirmatory][ZeroLLM] step  9/12 | status=OK          | slo=True  | tput=1006.3 | ttft= 492.9ms | tpot= 33.4ms | fit= 1006.3 | cache=True
+    [W5_confirmatory][ZeroLLM] step 10/12 | status=OK          | slo=False | tput=1005.9 | ttft= 547.1ms | tpot= 41.3ms | fit=   -0.1 | cache=True
+    [W5_confirmatory][ZeroLLM] step 11/12 | status=OK          | slo=False | tput= 888.4 | ttft= 643.0ms | tpot= 72.8ms | fit=   -0.5 | cache=True
+    [W5_confirmatory][ZeroLLM] step 12/12 | status=OK          | slo=False | tput= 889.9 | ttft= 583.9ms | tpot= 61.0ms | fit=   -0.4 | cache=True
+    [W5_confirmatory][ZeroLLM] step  1/12 | status=OK          | slo=True  | tput=1006.0 | ttft= 496.5ms | tpot= 33.2ms | fit= 1006.0 | cache=True
+    [W5_confirmatory][ZeroLLM] step  2/12 | status=OK          | slo=True  | tput=1006.5 | ttft= 497.3ms | tpot= 33.9ms | fit= 1006.5 | cache=True
+    [W5_confirmatory][ZeroLLM] step  3/12 | status=OK          | slo=False | tput= 889.9 | ttft= 585.2ms | tpot= 61.8ms | fit=   -0.4 | cache=True
+    [W5_confirmatory][ZeroLLM] step  4/12 | status=OK          | slo=False | tput= 890.5 | ttft= 584.2ms | tpot= 61.1ms | fit=   -0.4 | cache=True
+    [W5_confirmatory][ZeroLLM] step  5/12 | status=OK          | slo=False | tput= 887.7 | ttft= 628.6ms | tpot= 61.1ms | fit=   -0.5 | cache=True
+    [W5_confirmatory][ZeroLLM] step  6/12 | status=OK          | slo=True  | tput=1006.1 | ttft= 491.9ms | tpot= 33.5ms | fit= 1006.1 | cache=True
+    [W5_confirmatory][ZeroLLM] step  7/12 | status=OK          | slo=True  | tput=1006.2 | ttft= 485.9ms | tpot= 33.3ms | fit= 1006.2 | cache=True
+    [W5_confirmatory][ZeroLLM] step  8/12 | status=OK          | slo=False | tput= 890.7 | ttft= 617.8ms | tpot= 61.2ms | fit=   -0.5 | cache=True
+    [W5_confirmatory][ZeroLLM] step  9/12 | status=OK          | slo=True  | tput=1006.3 | ttft= 492.9ms | tpot= 33.4ms | fit= 1006.3 | cache=True
+    [W5_confirmatory][ZeroLLM] step 10/12 | status=OK          | slo=False | tput= 892.7 | ttft= 583.0ms | tpot= 60.8ms | fit=   -0.4 | cache=True
+    [W5_confirmatory][ZeroLLM] step 11/12 | status=OK          | slo=False | tput= 888.7 | ttft= 598.4ms | tpot= 61.7ms | fit=   -0.4 | cache=True
+    [W5_confirmatory][ZeroLLM] step 12/12 | status=OK          | slo=False | tput= 890.4 | ttft= 621.7ms | tpot= 61.0ms | fit=   -0.5 | cache=True
+
+  Method                     | Feasible Tput | 1st SLO Step | SLO Rate | Crashes
+  ------------------------------------------------------------------------------
+  A100_Default               |       1006.00 |         1.00 |   100.0% |    0.00
+  A100_Random_Safe           |        503.14 |         2.00 |    50.0% |    0.00
+  A100_Static_Rules          |        503.14 |         2.00 |    50.0% |    0.00
+  A100_Optuna_TPE            |       1006.08 |         3.50 |   100.0% |    3.00
+  A100_Optuna_TPE_Safe       |       1006.08 |         2.00 |   100.0% |    0.00
+  Transfer_910C_v4_M8        |       1006.50 |         1.00 |   100.0% |    0.00
+  Transfer_910C_v4_ZeroLLM   |       1006.52 |         2.00 |   100.0% |    0.00
+  Adapted_v5_A100_M8         |       1006.33 |         1.00 |   100.0% |    0.00
+  Adapted_v5_A100_ZeroLLM    |       1006.52 |         2.00 |   100.0% |    0.00
+
+=== OFFLINE CROSS-HARDWARE RANKER AUDIT ON A100 POOL ===
+  v0_blank             | Kendall_tau=+0.0000 | Feasible_tau=+0.0000 | Crash_R=0.00 | Crash_P=0.00 | pool=96
+  v4_910C_zeroshot     | Kendall_tau=+0.2981 | Feasible_tau=+0.3523 | Crash_R=1.00 | Crash_P=0.29 | pool=96
+  v5_A100_adapted      | Kendall_tau=+0.2981 | Feasible_tau=+0.3523 | Crash_R=1.00 | Crash_P=0.29 | pool=96
+
+=== SEALED HELD-OUT VERIFICATION (W5_confirmatory sealed on A100) ===
+  A100_Default               | slo=False | tput= 1150.6 | ttft= 547.4ms | tpot= 56.6ms
+  A100_Random_Safe           | slo=False | tput= 1150.7 | ttft= 539.5ms | tpot= 57.3ms
+  A100_Static_Rules          | slo=False | tput= 1150.7 | ttft= 539.0ms | tpot= 57.6ms
+  A100_Optuna_TPE            | slo=False | tput= 1150.7 | ttft= 558.2ms | tpot= 57.6ms
+  A100_Optuna_TPE_Safe       | slo=False | tput= 1150.5 | ttft= 545.0ms | tpot= 57.7ms
+  Transfer_910C_v4_M8        | slo=False | tput= 1150.5 | ttft= 546.3ms | tpot= 57.3ms
+  Transfer_910C_v4_ZeroLLM   | slo=False | tput= 1150.5 | ttft= 556.9ms | tpot= 57.3ms
+  Adapted_v5_A100_M8         | slo=False | tput= 1150.6 | ttft= 922.2ms | tpot= 47.4ms
+  Adapted_v5_A100_ZeroLLM    | slo=False | tput= 1150.6 | ttft= 559.0ms | tpot= 57.3ms
+
+Saved complete A100 cross-hardware report to: /content/f9_project/results/ext3_a100/a100_transfer_summary.json

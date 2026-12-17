@@ -1,0 +1,98 @@
+[
+  {
+    "id": "R1_gmu_oom_cap_long_context",
+    "scope": "workloads with mean_in_tokens>=1500 or p95_in_tokens>=2000 (long-prefix RAG/agent)",
+    "condition": "gpu_memory_utilization > 0.905",
+    "action": "hard_reject (score<0, filtered)",
+    "evidence": "W2 gen-1: cfg(4096,32,0.93) crashed CRASH_OOM at 61.27GiB with 56.44GiB already allocated; 0.88 and 0.82 ran clean.",
+    "type": "crash_filter"
+  },
+  {
+    "id": "R2_gmu_global_ceiling",
+    "scope": "all workloads",
+    "condition": "gpu_memory_utilization > 0.92",
+    "action": "hard_reject",
+    "evidence": "Ascend 910C NPU (61.27GiB) reserves KV blocks at init; >0.92 leaves no headroom and reproduces OOM.",
+    "type": "crash_filter"
+  },
+  {
+    "id": "R3_chunked_prefill_required_long_input",
+    "scope": "long-input workloads (same trigger as R1) AND enable_chunked_prefill=False",
+    "condition": "max_num_batched_tokens < 8192",
+    "action": "hard_reject",
+    "evidence": "W2 gen-1: cfg(4096,64,0.82,block=32,chunked=False) -> CRASH_ERROR 'value_error: limits max sequence length to max_num_batched_tokens'.",
+    "type": "crash_filter"
+  },
+  {
+    "id": "R4_mnbt_sweet_spot_long_input",
+    "scope": "STRICTLY long-input workloads (mean_in>=1500 or p95_in>=2000). Do NOT apply to decode-heavy short-input; there mnbt=4096 slightly edged mnbt=2048 (836.99 vs 822.88 at gmu=0.75, block=16).",
+    "condition": "max_num_batched_tokens ∉ {2048} preferred; 1024/8192 strongly penalized",
+    "action": "rank_prior, long-input only",
+    "evidence": "W2: 2048 best; 1024 -> TTFT 15890ms; 8192 -> 16092ms.",
+    "type": "rank_prior"
+  },
+  {
+    "id": "R5_max_num_seqs_scale_up_long_input",
+    "scope": "STRICTLY long-input + short-output, prefix_share_ratio > 0.7",
+    "condition": "max_num_seqs >= 256 preferred, 512 best; <=32 strongly penalized",
+    "action": "monotonic positive score with max_num_seqs, hard penalty at <=32",
+    "evidence": "W2: 512 seqs gave best TTFT (5633ms); 16 seqs -> 87851ms.",
+    "type": "rank_prior"
+  },
+  {
+    "id": "R6_gmu_jitter_preference_long_input",
+    "scope": "TIGHTENED: only long-input workloads. The previous un-scoped application inverted the prior on W4, where 0.82 was worse than 0.75 and 0.88 broke the TPOT SLO. Universal application of R6 was the direct cause of the undervalued-best-config miss (rank 10 vs true rank 0).",
+    "condition": "gpu_memory_utilization in [0.80, 0.84]",
+    "action": "positive score bonus (long-input only)",
+    "evidence": "W2: 2048/512/0.82 -> -26.1 vs 2048/512/0.88 -> -45.8. Does NOT transfer to W4 decode-heavy.",
+    "type": "rank_prior"
+  },
+  {
+    "id": "R7_prefix_caching_keep_on",
+    "scope": "prefix_share_ratio > 0.5",
+    "condition": "enable_prefix_caching=True",
+    "action": "small positive score, never reject",
+    "evidence": "All OK runs in W2 used prefix caching. In W4 prefix_share=0.229, so bonus is small (0.3) not decisive.",
+    "type": "rank_prior"
+  },
+  {
+    "id": "R8_fallback_preserve_validity",
+    "scope": "any workload when all candidates are hard-rejected",
+    "condition": "survivor list empty",
+    "action": "fall back to syntactically-valid configs with large negative score",
+    "evidence": "Gen-0 ranker returned uniform 0.0; two OOM-value errors still surfaced at pred_rank 1 and 5.",
+    "type": "safety"
+  },
+  {
+    "id": "R9_decode_heavy_gmu_ceiling",
+    "scope": "decode-heavy workloads (mean_out_tokens>=250 AND p95_out_tokens>=400 AND mean_in_tokens<=600). Formally: prefill is cheap, KV pressure grows monotonically during long decode.",
+    "condition": "gpu_memory_utilization > 0.90 -> hard_reject; 0.86 < gmu <= 0.90 -> strong negative (-2.5); 0.82 < gmu <= 0.86 -> mild negative (-0.8).",
+    "action": "hard_reject at >0.90; steep monotone penalty 0.82-0.90",
+    "evidence": "W4: every 0.88 config broke the TPOT SLO (97.38, 97.52, 98.02 ms vs 92 ms SLO) and scored fitness -6.77 to -7.47 while 0.75/0.82 configs hit SLO. Under long decode, high gmu steals KV headroom and raises decode inter-token latency above SLO even without any crash.",
+    "type": "crash_filter+rank_prior"
+  },
+  {
+    "id": "R10_decode_gmu_sweet_spot_low",
+    "scope": "decode-heavy workloads (see R9 trigger)",
+    "condition": "gpu_memory_utilization in [0.72, 0.79]",
+    "action": "+2.0 score bonus; [0.79, 0.82] -> +0.8",
+    "evidence": "W4 trajectory: gmu=0.75 configs delivered 820.7–836.99 tput (all SLO-met, p95_tpot 82.8–85.5ms) vs gmu=0.82 at 785.1–785.7 (p95_tpot 90.8–91.1, on the SLO cliff) vs gmu=0.88 at 744.9–747.9 (SLO broken). This is the single largest lever on W4 and the source of all three misrankings (0.75 configs were predicted rank 9–11 but are truly rank 0–2).",
+    "type": "rank_prior"
+  },
+  {
+    "id": "R11_decode_block_size_and_mnbt",
+    "scope": "decode-heavy workloads",
+    "condition": "block_size 16 or 32 preferred (16 marginally best); block_size 64 penalized (-0.6) especially when gmu>=0.84 (-1.0). max_num_batched_tokens=4096 slightly preferred (+1.5), 2048 also good (+1.0), 8192 neutral, 1024 penalized.",
+    "action": "small monotone priors",
+    "evidence": "W4: 4096/512/0.75/16 = 836.99 vs 4096/512/0.75/32 = 835.32 vs 4096/512/0.88/64 = -6.93 fitness (TPOT 97.5). block_size=64 at high gmu is the worst observed decode shape.",
+    "type": "rank_prior"
+  },
+  {
+    "id": "R12_decode_mns_scaling",
+    "scope": "decode-heavy workloads (short input, decode-dominated)",
+    "condition": "max_num_seqs 512 (+1.5) or 256 (+1.0) preferred; 128 (0.0); <64 penalized",
+    "action": "weak monotone prior (weaker than in R5 because per-seq KV growth during long decode limits headroom)",
+    "evidence": "W4: 512 and 256 both sat near tput ceiling (836.99 vs 834.84) so seqs are NOT a big lever here — the gmu prior dominates. Keep the facet mild to avoid re-inverting the gmu prior.",
+    "type": "rank_prior"
+  }
+]

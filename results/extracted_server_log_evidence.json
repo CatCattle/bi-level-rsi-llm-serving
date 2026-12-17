@@ -1,0 +1,349 @@
+{
+  "a100_w5_cuda_graph_memory": {
+    "n_ok_graph_w5_runs": 57,
+    "n_logs_with_graph_mem": 57,
+    "min_gib": 0.09,
+    "median_gib": 0.46,
+    "max_gib": 0.53,
+    "samples": [
+      {
+        "config_hash": "5e4b004a5236a2dd",
+        "gmu": 0.9,
+        "graph_mem_gib": 0.29
+      },
+      {
+        "config_hash": "e88db80e76e6c46a",
+        "gmu": 0.93,
+        "graph_mem_gib": 0.46
+      },
+      {
+        "config_hash": "0c1f004360a5b08d",
+        "gmu": 0.82,
+        "graph_mem_gib": 0.46
+      },
+      {
+        "config_hash": "60bf836789893bba",
+        "gmu": 0.93,
+        "graph_mem_gib": 0.18
+      },
+      {
+        "config_hash": "64cdde36ea7e662f",
+        "gmu": 0.75,
+        "graph_mem_gib": 0.09
+      },
+      {
+        "config_hash": "b511e5a4e1d48d69",
+        "gmu": 0.96,
+        "graph_mem_gib": 0.46
+      },
+      {
+        "config_hash": "7913cd0e260e4c4c",
+        "gmu": 0.93,
+        "graph_mem_gib": 0.47
+      },
+      {
+        "config_hash": "b13dba442ecb7fc8",
+        "gmu": 0.82,
+        "graph_mem_gib": 0.53
+      },
+      {
+        "config_hash": "ba2e7c2cc572feb3",
+        "gmu": 0.82,
+        "graph_mem_gib": 0.46
+      },
+      {
+        "config_hash": "451002fd91825912",
+        "gmu": 0.96,
+        "graph_mem_gib": 0.18
+      },
+      {
+        "config_hash": "f1e386cee44d92cf",
+        "gmu": 0.75,
+        "graph_mem_gib": 0.09
+      },
+      {
+        "config_hash": "013b3cc54912552c",
+        "gmu": 0.93,
+        "graph_mem_gib": 0.18
+      },
+      {
+        "config_hash": "6f8b583aef31c1bd",
+        "gmu": 0.93,
+        "graph_mem_gib": 0.17
+      },
+      {
+        "config_hash": "fbc98ad33f85335b",
+        "gmu": 0.75,
+        "graph_mem_gib": 0.46
+      },
+      {
+        "config_hash": "b686ebc461af5f40",
+        "gmu": 0.75,
+        "graph_mem_gib": 0.53
+      },
+      {
+        "config_hash": "cd81de85280021cf",
+        "gmu": 0.82,
+        "graph_mem_gib": 0.17
+      },
+      {
+        "config_hash": "993ae2e2388712f2",
+        "gmu": 0.75,
+        "graph_mem_gib": 0.17
+      },
+      {
+        "config_hash": "ac1d0eaa86a01a12",
+        "gmu": 0.88,
+        "graph_mem_gib": 0.29
+      },
+      {
+        "config_hash": "9bd1282c682be311",
+        "gmu": 0.75,
+        "graph_mem_gib": 0.29
+      },
+      {
+        "config_hash": "1bddbe93dc4530e4",
+        "gmu": 0.93,
+        "graph_mem_gib": 0.29
+      },
+      {
+        "config_hash": "c6f97246d81c3b30",
+        "gmu": 0.75,
+        "graph_mem_gib": 0.53
+      },
+      {
+        "config_hash": "b44d1ee3ce3c4478",
+        "gmu": 0.75,
+        "graph_mem_gib": 0.29
+      },
+      {
+        "config_hash": "5b965c0a8de9988e",
+        "gmu": 0.96,
+        "graph_mem_gib": 0.47
+      },
+      {
+        "config_hash": "1e9868bdf82843b0",
+        "gmu": 0.88,
+        "graph_mem_gib": 0.53
+      },
+      {
+        "config_hash": "053d9754b19d8751",
+        "gmu": 0.82,
+        "graph_mem_gib": 0.47
+      },
+      {
+        "config_hash": "45093bc05a304f0d",
+        "gmu": 0.88,
+        "graph_mem_gib": 0.18
+      },
+      {
+        "config_hash": "a8261017096f1c79",
+        "gmu": 0.93,
+        "graph_mem_gib": 0.09
+      },
+      {
+        "config_hash": "1fb189d8b18d4f07",
+        "gmu": 0.82,
+        "graph_mem_gib": 0.46
+      },
+      {
+        "config_hash": "ddd06d092e02936e",
+        "gmu": 0.82,
+        "graph_mem_gib": 0.47
+      },
+      {
+        "config_hash": "92d3c73ce8bc5918",
+        "gmu": 0.82,
+        "graph_mem_gib": 0.09
+      },
+      {
+        "config_hash": "7566a1bb12a37d04",
+        "gmu": 0.88,
+        "graph_mem_gib": 0.53
+      },
+      {
+        "config_hash": "62dc5c80c3d32a7c",
+        "gmu": 0.88,
+        "graph_mem_gib": 0.29
+      },
+      {
+        "config_hash": "74a2905c84e52f23",
+        "gmu": 0.75,
+        "graph_mem_gib": 0.29
+      },
+      {
+        "config_hash": "37e53ee95a5f3aac",
+        "gmu": 0.96,
+        "graph_mem_gib": 0.47
+      },
+      {
+        "config_hash": "777f8a3a366e0d58",
+        "gmu": 0.82,
+        "graph_mem_gib": 0.09
+      },
+      {
+        "config_hash": "2f5e0bb449022ef5",
+        "gmu": 0.82,
+        "graph_mem_gib": 0.47
+      },
+      {
+        "config_hash": "b5187c23acda26ea",
+        "gmu": 0.82,
+        "graph_mem_gib": 0.53
+      },
+      {
+        "config_hash": "c0be71e16220b071",
+        "gmu": 0.82,
+        "graph_mem_gib": 0.53
+      },
+      {
+        "config_hash": "d803b92ada5007bd",
+        "gmu": 0.82,
+        "graph_mem_gib": 0.53
+      },
+      {
+        "config_hash": "6e127f2ace87997b",
+        "gmu": 0.88,
+        "graph_mem_gib": 0.53
+      },
+      {
+        "config_hash": "931958d8ddd0db53",
+        "gmu": 0.75,
+        "graph_mem_gib": 0.53
+      },
+      {
+        "config_hash": "168a05ea947c003c",
+        "gmu": 0.82,
+        "graph_mem_gib": 0.53
+      },
+      {
+        "config_hash": "1d923819e3e15c2e",
+        "gmu": 0.82,
+        "graph_mem_gib": 0.46
+      },
+      {
+        "config_hash": "cd42266f23532ffb",
+        "gmu": 0.88,
+        "graph_mem_gib": 0.53
+      },
+      {
+        "config_hash": "ef4972f6880cfc66",
+        "gmu": 0.82,
+        "graph_mem_gib": 0.46
+      },
+      {
+        "config_hash": "3814703f66be6078",
+        "gmu": 0.75,
+        "graph_mem_gib": 0.53
+      },
+      {
+        "config_hash": "7bf1e0776d5a0f01",
+        "gmu": 0.82,
+        "graph_mem_gib": 0.46
+      },
+      {
+        "config_hash": "b711187004fe50d6",
+        "gmu": 0.88,
+        "graph_mem_gib": 0.53
+      },
+      {
+        "config_hash": "c09e37c24ee6c94f",
+        "gmu": 0.75,
+        "graph_mem_gib": 0.46
+      },
+      {
+        "config_hash": "583ed4ca699fcc71",
+        "gmu": 0.75,
+        "graph_mem_gib": 0.53
+      },
+      {
+        "config_hash": "98130e0f6c7e1827",
+        "gmu": 0.82,
+        "graph_mem_gib": 0.53
+      },
+      {
+        "config_hash": "e49396491f439e4a",
+        "gmu": 0.82,
+        "graph_mem_gib": 0.53
+      },
+      {
+        "config_hash": "d0f0c1017aacf167",
+        "gmu": 0.82,
+        "graph_mem_gib": 0.29
+      },
+      {
+        "config_hash": "f80ca2b6f0c3193b",
+        "gmu": 0.82,
+        "graph_mem_gib": 0.53
+      },
+      {
+        "config_hash": "b1ea5101ac3b58ca",
+        "gmu": 0.88,
+        "graph_mem_gib": 0.17
+      },
+      {
+        "config_hash": "511a185611fe8add",
+        "gmu": 0.82,
+        "graph_mem_gib": 0.53
+      },
+      {
+        "config_hash": "d220709928eaabfe",
+        "gmu": 0.82,
+        "graph_mem_gib": 0.53
+      }
+    ]
+  },
+  "ascend_14b_w5_sealed_kv": {
+    "sealed_14b_entries": [
+      {
+        "config_hash": "16f879a9f24d0574",
+        "methods": [
+          "14B_Random_Safe"
+        ],
+        "gmu": 0.75,
+        "checkpoint_size_gib": 27.51,
+        "actual_weights_usage_gib": 27.54,
+        "available_kv_cache_gib": 18.11,
+        "npu_kv_cache_tokens": 98816,
+        "max_waiting_requests": 43
+      },
+      {
+        "config_hash": "52392f86300ed963",
+        "methods": [
+          "14B_Official_Optuna_TPE",
+          "14B_Official_Safe_TPE"
+        ],
+        "gmu": 0.75,
+        "checkpoint_size_gib": 27.51,
+        "actual_weights_usage_gib": 27.54,
+        "available_kv_cache_gib": 17.34,
+        "npu_kv_cache_tokens": 94592,
+        "max_waiting_requests": 43
+      },
+      {
+        "config_hash": "5e4b004a5236a2dd",
+        "methods": [
+          "14B_Default"
+        ],
+        "gmu": 0.9,
+        "checkpoint_size_gib": 27.51,
+        "actual_weights_usage_gib": 27.54,
+        "available_kv_cache_gib": 27.34,
+        "npu_kv_cache_tokens": 149248,
+        "max_waiting_requests": 32
+      },
+      {
+        "config_hash": "f6189144e90e7d3d",
+        "methods": [
+          "14B_Transfer7B_v4_ZeroLLM"
+        ],
+        "gmu": 0.75,
+        "checkpoint_size_gib": 27.51,
+        "actual_weights_usage_gib": 27.54,
+        "available_kv_cache_gib": 18.11,
+        "npu_kv_cache_tokens": 98816,
+        "max_waiting_requests": 52
+      }
+    ]
+  }
+}

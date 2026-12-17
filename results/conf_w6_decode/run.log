@@ -1,0 +1,286 @@
+=== CONFIRMATORY SUITE ON W6_unseen_decode ===
+  Dev:    139 reqs, QPS=5.792, SLO=(600.0ms, 96.0ms)
+  Sealed: 306 reqs, QPS=6.375 (+10.1% vs dev)
+    [W6_unseen_decode] step  1/12 | status=OK          | slo=False | tput= 813.9 | ttft= 346.9ms | tpot= 99.1ms | fit=   -0.0 | cache=False
+    [W6_unseen_decode] step  2/12 | status=OK          | slo=False | tput= 808.3 | ttft= 344.2ms | tpot=100.3ms | fit=   -0.0 | cache=False
+    [W6_unseen_decode] step  3/12 | status=OK          | slo=False | tput= 757.2 | ttft=8448.3ms | tpot= 91.6ms | fit=   -0.9 | cache=False
+    [W6_unseen_decode] step  4/12 | status=OK          | slo=False | tput= 805.4 | ttft= 357.2ms | tpot=100.6ms | fit=   -0.0 | cache=False
+    [W6_unseen_decode] step  5/12 | status=OK          | slo=False | tput= 811.0 | ttft= 360.0ms | tpot= 99.6ms | fit=   -0.0 | cache=False
+    [W6_unseen_decode] step  6/12 | status=OK          | slo=True  | tput= 848.1 | ttft= 348.7ms | tpot= 93.5ms | fit=  848.1 | cache=False
+    [W6_unseen_decode] step  7/12 | status=OK          | slo=True  | tput= 848.0 | ttft= 332.7ms | tpot= 93.6ms | fit=  848.0 | cache=True
+    [W6_unseen_decode] step  8/12 | status=OK          | slo=True  | tput= 847.4 | ttft= 325.4ms | tpot= 93.7ms | fit=  847.4 | cache=True
+    [W6_unseen_decode] step  9/12 | status=OK          | slo=True  | tput= 883.7 | ttft= 317.2ms | tpot= 88.4ms | fit=  883.7 | cache=True
+    [W6_unseen_decode] step 10/12 | status=OK          | slo=True  | tput= 885.5 | ttft= 339.2ms | tpot= 88.1ms | fit=  885.5 | cache=True
+    [W6_unseen_decode] step 11/12 | status=OK          | slo=True  | tput= 848.7 | ttft= 346.7ms | tpot= 93.9ms | fit=  848.7 | cache=True
+    [W6_unseen_decode] step 12/12 | status=OK          | slo=True  | tput= 900.0 | ttft= 316.3ms | tpot= 86.2ms | fit=  900.0 | cache=False
+    [W6_unseen_decode] step  1/12 | status=OK          | slo=False | tput= 809.3 | ttft= 349.9ms | tpot= 99.8ms | fit=   -0.0 | cache=False
+    [W6_unseen_decode] step  2/12 | status=OK          | slo=True  | tput= 848.0 | ttft= 332.7ms | tpot= 93.6ms | fit=  848.0 | cache=True
+    [W6_unseen_decode] step  3/12 | status=OK          | slo=True  | tput= 848.1 | ttft= 348.7ms | tpot= 93.5ms | fit=  848.1 | cache=True
+    [W6_unseen_decode] step  4/12 | status=OK          | slo=True  | tput= 847.4 | ttft= 325.4ms | tpot= 93.7ms | fit=  847.4 | cache=True
+    [W6_unseen_decode] step  5/12 | status=OK          | slo=True  | tput= 848.7 | ttft= 346.7ms | tpot= 93.9ms | fit=  848.7 | cache=True
+    [W6_unseen_decode] step  6/12 | status=OK          | slo=True  | tput= 849.7 | ttft= 322.5ms | tpot= 93.3ms | fit=  849.7 | cache=True
+    [W6_unseen_decode] step  7/12 | status=OK          | slo=True  | tput= 849.0 | ttft= 325.5ms | tpot= 93.5ms | fit=  849.0 | cache=True
+    [W6_unseen_decode] step  8/12 | status=OK          | slo=True  | tput= 847.1 | ttft= 329.8ms | tpot= 93.5ms | fit=  847.1 | cache=True
+    [W6_unseen_decode] step  9/12 | status=OK          | slo=True  | tput= 848.4 | ttft= 324.2ms | tpot= 93.7ms | fit=  848.4 | cache=True
+    [W6_unseen_decode] step 10/12 | status=OK          | slo=False | tput= 809.8 | ttft= 353.5ms | tpot=100.1ms | fit=   -0.0 | cache=True
+    [W6_unseen_decode] step 11/12 | status=OK          | slo=True  | tput= 900.0 | ttft= 307.9ms | tpot= 85.9ms | fit=  900.0 | cache=False
+    [W6_unseen_decode] step 12/12 | status=OK          | slo=True  | tput= 901.2 | ttft= 299.0ms | tpot= 85.8ms | fit=  901.2 | cache=False
+    [W6_unseen_decode] step  1/12 | status=OK          | slo=False | tput= 808.8 | ttft= 359.9ms | tpot= 99.9ms | fit=   -0.0 | cache=False
+    [W6_unseen_decode] step  2/12 | status=OK          | slo=False | tput= 805.4 | ttft= 357.2ms | tpot=100.6ms | fit=   -0.0 | cache=True
+    [W6_unseen_decode] step  3/12 | status=OK          | slo=False | tput= 809.0 | ttft= 355.0ms | tpot= 99.9ms | fit=   -0.0 | cache=False
+    [W6_unseen_decode] step  4/12 | status=OK          | slo=False | tput= 805.6 | ttft= 372.6ms | tpot=100.5ms | fit=   -0.0 | cache=False
+    [W6_unseen_decode] step  5/12 | status=OK          | slo=False | tput= 809.9 | ttft= 339.7ms | tpot=100.2ms | fit=   -0.0 | cache=False
+    [W6_unseen_decode] step  6/12 | status=OK          | slo=True  | tput= 848.1 | ttft= 348.7ms | tpot= 93.5ms | fit=  848.1 | cache=True
+    [W6_unseen_decode] step  7/12 | status=OK          | slo=True  | tput= 848.0 | ttft= 332.7ms | tpot= 93.6ms | fit=  848.0 | cache=True
+    [W6_unseen_decode] step  8/12 | status=OK          | slo=True  | tput= 849.5 | ttft= 345.7ms | tpot= 93.4ms | fit=  849.5 | cache=True
+    [W6_unseen_decode] step  9/12 | status=OK          | slo=True  | tput= 899.2 | ttft= 305.5ms | tpot= 86.2ms | fit=  899.2 | cache=False
+    [W6_unseen_decode] step 10/12 | status=OK          | slo=True  | tput= 885.2 | ttft= 310.4ms | tpot= 88.1ms | fit=  885.2 | cache=False
+    [W6_unseen_decode] step 11/12 | status=OK          | slo=False | tput= 808.3 | ttft= 344.2ms | tpot=100.3ms | fit=   -0.0 | cache=True
+    [W6_unseen_decode] step 12/12 | status=OK          | slo=True  | tput= 901.9 | ttft= 303.7ms | tpot= 85.6ms | fit=  901.9 | cache=False
+    [W6_unseen_decode] step  1/12 | status=OK          | slo=True  | tput= 899.7 | ttft= 305.6ms | tpot= 86.3ms | fit=  899.7 | cache=False
+    [W6_unseen_decode] step  2/12 | status=OK          | slo=True  | tput= 900.0 | ttft= 316.3ms | tpot= 86.2ms | fit=  900.0 | cache=True
+    [W6_unseen_decode] step  3/12 | status=OK          | slo=True  | tput= 900.4 | ttft= 298.8ms | tpot= 85.8ms | fit=  900.4 | cache=False
+    [W6_unseen_decode] step  4/12 | status=OK          | slo=True  | tput= 885.7 | ttft= 336.6ms | tpot= 87.7ms | fit=  885.7 | cache=False
+    [W6_unseen_decode] step  5/12 | status=OK          | slo=True  | tput= 901.5 | ttft= 303.6ms | tpot= 85.8ms | fit=  901.5 | cache=False
+    [W6_unseen_decode] step  6/12 | status=OK          | slo=True  | tput= 848.3 | ttft= 327.3ms | tpot= 93.8ms | fit=  848.3 | cache=False
+    [W6_unseen_decode] step  7/12 | status=OK          | slo=True  | tput= 848.9 | ttft= 336.8ms | tpot= 93.3ms | fit=  848.9 | cache=False
+    [W6_unseen_decode] step  8/12 | status=OK          | slo=True  | tput= 899.1 | ttft= 315.5ms | tpot= 86.2ms | fit=  899.1 | cache=False
+    [W6_unseen_decode] step  9/12 | status=CRASH_ERROR | slo=False | tput=   0.0 | ttft=   0.0ms | tpot=  0.0ms | fit=   -2.0 | cache=False
+    [W6_unseen_decode] step 10/12 | status=OK          | slo=True  | tput= 900.2 | ttft= 302.3ms | tpot= 85.8ms | fit=  900.2 | cache=False
+    [W6_unseen_decode] step 11/12 | status=OK          | slo=True  | tput= 908.3 | ttft= 304.8ms | tpot= 84.8ms | fit=  908.3 | cache=False
+    [W6_unseen_decode] step 12/12 | status=OK          | slo=True  | tput= 906.1 | ttft= 330.6ms | tpot= 85.1ms | fit=  906.1 | cache=False
+    [W6_unseen_decode] step  1/12 | status=OK          | slo=True  | tput= 899.7 | ttft= 305.6ms | tpot= 86.3ms | fit=  899.7 | cache=True
+    [W6_unseen_decode] step  2/12 | status=OK          | slo=True  | tput= 900.0 | ttft= 316.3ms | tpot= 86.2ms | fit=  900.0 | cache=True
+    [W6_unseen_decode] step  3/12 | status=OK          | slo=True  | tput= 885.7 | ttft= 336.6ms | tpot= 87.7ms | fit=  885.7 | cache=True
+    [W6_unseen_decode] step  4/12 | status=OK          | slo=True  | tput= 900.4 | ttft= 298.8ms | tpot= 85.8ms | fit=  900.4 | cache=True
+    [W6_unseen_decode] step  5/12 | status=OK          | slo=True  | tput= 848.3 | ttft= 327.3ms | tpot= 93.8ms | fit=  848.3 | cache=True
+    [W6_unseen_decode] step  6/12 | status=OK          | slo=True  | tput= 900.3 | ttft= 306.3ms | tpot= 85.8ms | fit=  900.3 | cache=False
+    [W6_unseen_decode] step  7/12 | status=OK          | slo=True  | tput= 901.5 | ttft= 303.6ms | tpot= 85.8ms | fit=  901.5 | cache=True
+    [W6_unseen_decode] step  8/12 | status=OK          | slo=True  | tput= 887.0 | ttft= 338.4ms | tpot= 87.3ms | fit=  887.0 | cache=False
+    [W6_unseen_decode] step  9/12 | status=OK          | slo=True  | tput= 901.8 | ttft= 322.3ms | tpot= 85.5ms | fit=  901.8 | cache=False
+    [W6_unseen_decode] step 10/12 | status=OK          | slo=True  | tput= 902.4 | ttft= 312.4ms | tpot= 85.6ms | fit=  902.4 | cache=False
+    [W6_unseen_decode] step 11/12 | status=OK          | slo=True  | tput= 901.3 | ttft= 309.3ms | tpot= 85.6ms | fit=  901.3 | cache=False
+    [W6_unseen_decode] step 12/12 | status=OK          | slo=True  | tput= 900.4 | ttft= 302.2ms | tpot= 86.0ms | fit=  900.4 | cache=False
+    [W6_unseen_decode] step  1/12 | status=OK          | slo=True  | tput= 901.5 | ttft= 303.6ms | tpot= 85.8ms | fit=  901.5 | cache=True
+    [W6_unseen_decode] step  2/12 | status=OK          | slo=True  | tput= 899.7 | ttft= 305.6ms | tpot= 86.3ms | fit=  899.7 | cache=True
+    [W6_unseen_decode] step  3/12 | status=OK          | slo=True  | tput= 899.1 | ttft= 315.5ms | tpot= 86.2ms | fit=  899.1 | cache=True
+    [W6_unseen_decode] step  4/12 | status=OK          | slo=True  | tput= 900.4 | ttft= 298.8ms | tpot= 85.8ms | fit=  900.4 | cache=True
+    [W6_unseen_decode] step  5/12 | status=OK          | slo=True  | tput= 885.6 | ttft= 336.5ms | tpot= 88.0ms | fit=  885.6 | cache=False
+    [W6_unseen_decode] step  6/12 | status=OK          | slo=True  | tput= 848.1 | ttft= 338.8ms | tpot= 93.9ms | fit=  848.1 | cache=False
+    [W6_unseen_decode] step  7/12 | status=OK          | slo=True  | tput= 900.0 | ttft= 316.3ms | tpot= 86.2ms | fit=  900.0 | cache=True
+    [W6_unseen_decode] step  8/12 | status=CRASH_ERROR | slo=False | tput=   0.0 | ttft=   0.0ms | tpot=  0.0ms | fit=   -2.0 | cache=False
+    [W6_unseen_decode] step  9/12 | status=OK          | slo=False | tput= 827.3 | ttft=6223.5ms | tpot= 83.9ms | fit=   -0.9 | cache=False
+    [W6_unseen_decode] step 10/12 | status=OK          | slo=True  | tput= 885.7 | ttft= 336.6ms | tpot= 87.7ms | fit=  885.7 | cache=True
+    [W6_unseen_decode] step 11/12 | status=OK          | slo=True  | tput= 900.2 | ttft= 302.3ms | tpot= 85.8ms | fit=  900.2 | cache=True
+    [W6_unseen_decode] step 12/12 | status=OK          | slo=True  | tput= 900.3 | ttft= 306.3ms | tpot= 85.8ms | fit=  900.3 | cache=True
+    [W6_unseen_decode] step  1/12 | status=OK          | slo=False | tput= 763.2 | ttft=8258.5ms | tpot= 90.7ms | fit=   -0.9 | cache=False
+    [W6_unseen_decode] step  2/12 | status=OK          | slo=True  | tput= 855.4 | ttft= 325.8ms | tpot= 92.3ms | fit=  855.4 | cache=False
+    [W6_unseen_decode] step  3/12 | status=OK          | slo=True  | tput= 907.3 | ttft= 336.4ms | tpot= 84.8ms | fit=  907.3 | cache=False
+    [W6_unseen_decode] step  4/12 | status=OK          | slo=True  | tput= 921.9 | ttft= 297.4ms | tpot= 83.1ms | fit=  921.9 | cache=False
+    [W6_unseen_decode] step  5/12 | status=OK          | slo=True  | tput= 900.2 | ttft= 300.0ms | tpot= 85.8ms | fit=  900.3 | cache=False
+    [W6_unseen_decode] step  6/12 | status=OK          | slo=True  | tput= 899.2 | ttft= 305.5ms | tpot= 86.2ms | fit=  899.2 | cache=True
+    [W6_unseen_decode] step  7/12 | status=OK          | slo=True  | tput= 847.4 | ttft= 325.4ms | tpot= 93.7ms | fit=  847.4 | cache=True
+    [W6_unseen_decode] step  8/12 | status=OK          | slo=True  | tput= 885.5 | ttft= 339.2ms | tpot= 88.1ms | fit=  885.5 | cache=True
+    [W6_unseen_decode] step  9/12 | status=OK          | slo=True  | tput= 900.0 | ttft= 316.3ms | tpot= 86.2ms | fit=  900.0 | cache=True
+    [W6_unseen_decode] step 10/12 | status=OK          | slo=True  | tput= 921.7 | ttft= 335.7ms | tpot= 83.2ms | fit=  921.7 | cache=False
+    [W6_unseen_decode] step 11/12 | status=OK          | slo=True  | tput= 921.3 | ttft= 320.9ms | tpot= 83.0ms | fit=  921.3 | cache=False
+    [W6_unseen_decode] step 12/12 | status=OK          | slo=True  | tput= 922.0 | ttft= 306.1ms | tpot= 82.8ms | fit=  922.0 | cache=False
+    [W6_unseen_decode] step  1/12 | status=CRASH_ERROR | slo=False | tput=   0.0 | ttft=   0.0ms | tpot=  0.0ms | fit=   -2.0 | cache=False
+    [W6_unseen_decode] step  2/12 | status=OK          | slo=True  | tput= 849.5 | ttft= 345.7ms | tpot= 93.4ms | fit=  849.5 | cache=True
+    [W6_unseen_decode] step  3/12 | status=OK          | slo=True  | tput= 901.2 | ttft= 299.0ms | tpot= 85.8ms | fit=  901.2 | cache=True
+    [W6_unseen_decode] step  4/12 | status=OK          | slo=True  | tput= 900.0 | ttft= 316.3ms | tpot= 86.2ms | fit=  900.0 | cache=True
+    [W6_unseen_decode] step  5/12 | status=OK          | slo=True  | tput= 886.8 | ttft= 319.4ms | tpot= 87.5ms | fit=  886.8 | cache=False
+    [W6_unseen_decode] step  6/12 | status=OK          | slo=True  | tput= 883.7 | ttft= 317.2ms | tpot= 88.4ms | fit=  883.7 | cache=True
+    [W6_unseen_decode] step  7/12 | status=OK          | slo=False | tput= 827.3 | ttft=6223.5ms | tpot= 83.9ms | fit=   -0.9 | cache=True
+    [W6_unseen_decode] step  8/12 | status=CRASH_ERROR | slo=False | tput=   0.0 | ttft=   0.0ms | tpot=  0.0ms | fit=   -2.0 | cache=False
+    [W6_unseen_decode] step  9/12 | status=OK          | slo=True  | tput= 899.2 | ttft= 305.5ms | tpot= 86.2ms | fit=  899.2 | cache=True
+    [W6_unseen_decode] step 10/12 | status=OK          | slo=True  | tput= 899.7 | ttft= 305.6ms | tpot= 86.3ms | fit=  899.7 | cache=True
+    [W6_unseen_decode] step 11/12 | status=OK          | slo=True  | tput= 885.5 | ttft= 339.2ms | tpot= 88.1ms | fit=  885.5 | cache=True
+    [W6_unseen_decode] step 12/12 | status=OK          | slo=True  | tput= 909.2 | ttft= 296.8ms | tpot= 84.4ms | fit=  909.2 | cache=False
+    [W6_unseen_decode] step  1/12 | status=OK          | slo=True  | tput= 846.9 | ttft= 365.2ms | tpot= 93.5ms | fit=  846.9 | cache=True
+    [W6_unseen_decode] step  2/12 | status=OK          | slo=True  | tput= 847.4 | ttft= 325.4ms | tpot= 93.7ms | fit=  847.4 | cache=True
+    [W6_unseen_decode] step  3/12 | status=OK          | slo=True  | tput= 848.4 | ttft= 324.2ms | tpot= 93.7ms | fit=  848.4 | cache=True
+    [W6_unseen_decode] step  4/12 | status=OK          | slo=True  | tput= 885.7 | ttft= 340.5ms | tpot= 88.0ms | fit=  885.7 | cache=False
+    [W6_unseen_decode] step  5/12 | status=OK          | slo=True  | tput= 887.3 | ttft= 323.8ms | tpot= 87.3ms | fit=  887.3 | cache=False
+    [W6_unseen_decode] step  6/12 | status=OK          | slo=True  | tput= 899.1 | ttft= 315.5ms | tpot= 86.2ms | fit=  899.1 | cache=True
+    [W6_unseen_decode] step  7/12 | status=OK          | slo=True  | tput= 900.0 | ttft= 316.3ms | tpot= 86.2ms | fit=  900.0 | cache=True
+    [W6_unseen_decode] step  8/12 | status=OK          | slo=True  | tput= 900.4 | ttft= 298.8ms | tpot= 85.8ms | fit=  900.4 | cache=True
+    [W6_unseen_decode] step  9/12 | status=OK          | slo=True  | tput= 899.7 | ttft= 305.6ms | tpot= 86.3ms | fit=  899.7 | cache=True
+    [W6_unseen_decode] step 10/12 | status=OK          | slo=True  | tput= 885.7 | ttft= 336.6ms | tpot= 87.7ms | fit=  885.7 | cache=True
+    [W6_unseen_decode] step 11/12 | status=CRASH_ERROR | slo=False | tput=   0.0 | ttft=   0.0ms | tpot=  0.0ms | fit=   -2.0 | cache=True
+    [W6_unseen_decode] step 12/12 | status=OK          | slo=True  | tput= 887.5 | ttft= 337.4ms | tpot= 87.4ms | fit=  887.5 | cache=False
+    [W6_unseen_decode] step  1/12 | status=OK          | slo=True  | tput= 899.7 | ttft= 305.6ms | tpot= 86.3ms | fit=  899.7 | cache=True
+    [W6_unseen_decode] step  2/12 | status=OK          | slo=True  | tput= 900.0 | ttft= 316.3ms | tpot= 86.2ms | fit=  900.0 | cache=True
+    [W6_unseen_decode] step  3/12 | status=OK          | slo=True  | tput= 885.7 | ttft= 336.6ms | tpot= 87.7ms | fit=  885.7 | cache=True
+    [W6_unseen_decode] step  4/12 | status=OK          | slo=True  | tput= 901.5 | ttft= 303.6ms | tpot= 85.8ms | fit=  901.5 | cache=True
+    [W6_unseen_decode] step  5/12 | status=OK          | slo=True  | tput= 899.1 | ttft= 315.5ms | tpot= 86.2ms | fit=  899.1 | cache=True
+    [W6_unseen_decode] step  6/12 | status=OK          | slo=True  | tput= 901.8 | ttft= 322.3ms | tpot= 85.5ms | fit=  901.8 | cache=True
+    [W6_unseen_decode] step  7/12 | status=OK          | slo=True  | tput= 885.5 | ttft= 339.2ms | tpot= 88.1ms | fit=  885.5 | cache=True
+    [W6_unseen_decode] step  8/12 | status=OK          | slo=True  | tput= 904.4 | ttft= 323.8ms | tpot= 85.2ms | fit=  904.4 | cache=False
+    [W6_unseen_decode] step  9/12 | status=OK          | slo=True  | tput= 900.4 | ttft= 298.8ms | tpot= 85.8ms | fit=  900.4 | cache=True
+    [W6_unseen_decode] step 10/12 | status=OK          | slo=True  | tput= 848.3 | ttft= 327.3ms | tpot= 93.8ms | fit=  848.3 | cache=True
+    [W6_unseen_decode] step 11/12 | status=CRASH_ERROR | slo=False | tput=   0.0 | ttft=   0.0ms | tpot=  0.0ms | fit=   -2.0 | cache=False
+    [W6_unseen_decode] step 12/12 | status=OK          | slo=True  | tput= 901.2 | ttft= 299.0ms | tpot= 85.8ms | fit=  901.2 | cache=True
+    [W6_unseen_decode] step  1/12 | status=OK          | slo=True  | tput= 899.7 | ttft= 305.6ms | tpot= 86.3ms | fit=  899.7 | cache=True
+    [W6_unseen_decode] step  2/12 | status=OK          | slo=True  | tput= 900.0 | ttft= 316.3ms | tpot= 86.2ms | fit=  900.0 | cache=True
+    [W6_unseen_decode] step  3/12 | status=OK          | slo=True  | tput= 901.5 | ttft= 303.6ms | tpot= 85.8ms | fit=  901.5 | cache=True
+    [W6_unseen_decode] step  4/12 | status=OK          | slo=True  | tput= 885.7 | ttft= 336.6ms | tpot= 87.7ms | fit=  885.7 | cache=True
+    [W6_unseen_decode] step  5/12 | status=OK          | slo=True  | tput= 900.4 | ttft= 298.8ms | tpot= 85.8ms | fit=  900.4 | cache=True
+    [W6_unseen_decode] step  6/12 | status=OK          | slo=True  | tput= 899.1 | ttft= 315.5ms | tpot= 86.2ms | fit=  899.1 | cache=True
+    [W6_unseen_decode] step  7/12 | status=OK          | slo=True  | tput= 908.3 | ttft= 304.8ms | tpot= 84.8ms | fit=  908.3 | cache=True
+    [W6_unseen_decode] step  8/12 | status=OK          | slo=True  | tput= 848.3 | ttft= 327.3ms | tpot= 93.8ms | fit=  848.3 | cache=True
+    [W6_unseen_decode] step  9/12 | status=OK          | slo=True  | tput= 907.3 | ttft= 336.4ms | tpot= 84.8ms | fit=  907.3 | cache=True
+    [W6_unseen_decode] step 10/12 | status=OK          | slo=True  | tput= 900.3 | ttft= 306.3ms | tpot= 85.8ms | fit=  900.3 | cache=True
+    [W6_unseen_decode] step 11/12 | status=OK          | slo=True  | tput= 901.8 | ttft= 322.3ms | tpot= 85.5ms | fit=  901.8 | cache=True
+    [W6_unseen_decode] step 12/12 | status=OK          | slo=True  | tput= 910.0 | ttft= 296.0ms | tpot= 84.1ms | fit=  910.0 | cache=False
+    [W6_unseen_decode] step  1/12 | status=OK          | slo=True  | tput= 899.7 | ttft= 305.6ms | tpot= 86.3ms | fit=  899.7 | cache=True
+    [W6_unseen_decode] step  2/12 | status=OK          | slo=True  | tput= 900.0 | ttft= 316.3ms | tpot= 86.2ms | fit=  900.0 | cache=True
+    [W6_unseen_decode] step  3/12 | status=OK          | slo=True  | tput= 901.5 | ttft= 303.6ms | tpot= 85.8ms | fit=  901.5 | cache=True
+    [W6_unseen_decode] step  4/12 | status=OK          | slo=True  | tput= 900.4 | ttft= 298.8ms | tpot= 85.8ms | fit=  900.4 | cache=True
+    [W6_unseen_decode] step  5/12 | status=OK          | slo=True  | tput= 885.7 | ttft= 336.6ms | tpot= 87.7ms | fit=  885.7 | cache=True
+    [W6_unseen_decode] step  6/12 | status=OK          | slo=True  | tput= 901.8 | ttft= 322.3ms | tpot= 85.5ms | fit=  901.8 | cache=True
+    [W6_unseen_decode] step  7/12 | status=CRASH_ERROR | slo=False | tput=   0.0 | ttft=   0.0ms | tpot=  0.0ms | fit=   -2.0 | cache=False
+    [W6_unseen_decode] step  8/12 | status=OK          | slo=True  | tput= 904.4 | ttft= 289.4ms | tpot= 85.1ms | fit=  904.4 | cache=False
+    [W6_unseen_decode] step  9/12 | status=OK          | slo=True  | tput= 899.1 | ttft= 315.5ms | tpot= 86.2ms | fit=  899.1 | cache=True
+    [W6_unseen_decode] step 10/12 | status=OK          | slo=True  | tput= 902.4 | ttft= 312.4ms | tpot= 85.6ms | fit=  902.4 | cache=True
+    [W6_unseen_decode] step 11/12 | status=OK          | slo=True  | tput= 889.5 | ttft= 321.6ms | tpot= 87.1ms | fit=  889.5 | cache=False
+    [W6_unseen_decode] step 12/12 | status=OK          | slo=True  | tput= 900.2 | ttft= 300.0ms | tpot= 85.8ms | fit=  900.2 | cache=True
+    [W6_unseen_decode] step  1/12 | status=OK          | slo=True  | tput= 899.7 | ttft= 305.6ms | tpot= 86.3ms | fit=  899.7 | cache=True
+    [W6_unseen_decode] step  2/12 | status=OK          | slo=True  | tput= 901.8 | ttft= 322.3ms | tpot= 85.5ms | fit=  901.8 | cache=True
+    [W6_unseen_decode] step  3/12 | status=OK          | slo=True  | tput= 900.0 | ttft= 316.3ms | tpot= 86.2ms | fit=  900.0 | cache=True
+    [W6_unseen_decode] step  4/12 | status=OK          | slo=True  | tput= 901.5 | ttft= 303.6ms | tpot= 85.8ms | fit=  901.5 | cache=True
+    [W6_unseen_decode] step  5/12 | status=OK          | slo=True  | tput= 900.4 | ttft= 298.8ms | tpot= 85.8ms | fit=  900.4 | cache=True
+    [W6_unseen_decode] step  6/12 | status=OK          | slo=True  | tput= 885.7 | ttft= 336.6ms | tpot= 87.7ms | fit=  885.7 | cache=True
+    [W6_unseen_decode] step  7/12 | status=OK          | slo=True  | tput= 902.8 | ttft= 308.1ms | tpot= 85.7ms | fit=  902.8 | cache=False
+    [W6_unseen_decode] step  8/12 | status=OK          | slo=True  | tput= 924.4 | ttft= 306.1ms | tpot= 82.5ms | fit=  924.4 | cache=False
+    [W6_unseen_decode] step  9/12 | status=OK          | slo=True  | tput= 890.9 | ttft= 319.8ms | tpot= 87.0ms | fit=  890.9 | cache=False
+    [W6_unseen_decode] step 10/12 | status=OK          | slo=True  | tput= 900.2 | ttft= 300.0ms | tpot= 85.8ms | fit=  900.2 | cache=True
+    [W6_unseen_decode] step 11/12 | status=OK          | slo=True  | tput= 900.2 | ttft= 302.3ms | tpot= 85.8ms | fit=  900.2 | cache=True
+    [W6_unseen_decode] step 12/12 | status=OK          | slo=True  | tput= 901.3 | ttft= 309.3ms | tpot= 85.6ms | fit=  901.3 | cache=True
+    [W6_unseen_decode] step  1/12 | status=OK          | slo=True  | tput= 899.7 | ttft= 305.6ms | tpot= 86.3ms | fit=  899.7 | cache=True
+    [W6_unseen_decode] step  2/12 | status=OK          | slo=True  | tput= 900.0 | ttft= 316.3ms | tpot= 86.2ms | fit=  900.0 | cache=True
+    [W6_unseen_decode] step  3/12 | status=OK          | slo=True  | tput= 901.5 | ttft= 303.6ms | tpot= 85.8ms | fit=  901.5 | cache=True
+    [W6_unseen_decode] step  4/12 | status=OK          | slo=True  | tput= 885.7 | ttft= 336.6ms | tpot= 87.7ms | fit=  885.7 | cache=True
+    [W6_unseen_decode] step  5/12 | status=OK          | slo=True  | tput= 899.1 | ttft= 315.5ms | tpot= 86.2ms | fit=  899.1 | cache=True
+    [W6_unseen_decode] step  6/12 | status=OK          | slo=True  | tput= 901.8 | ttft= 322.3ms | tpot= 85.5ms | fit=  901.8 | cache=True
+    [W6_unseen_decode] step  7/12 | status=OK          | slo=True  | tput= 900.3 | ttft= 306.3ms | tpot= 85.8ms | fit=  900.3 | cache=True
+    [W6_unseen_decode] step  8/12 | status=OK          | slo=True  | tput= 902.4 | ttft= 312.4ms | tpot= 85.6ms | fit=  902.4 | cache=True
+    [W6_unseen_decode] step  9/12 | status=OK          | slo=True  | tput= 904.4 | ttft= 323.8ms | tpot= 85.2ms | fit=  904.4 | cache=True
+    [W6_unseen_decode] step 10/12 | status=CRASH_ERROR | slo=False | tput=   0.0 | ttft=   0.0ms | tpot=  0.0ms | fit=   -2.0 | cache=True
+    [W6_unseen_decode] step 11/12 | status=OK          | slo=True  | tput= 901.3 | ttft= 309.3ms | tpot= 85.6ms | fit=  901.3 | cache=True
+    [W6_unseen_decode] step 12/12 | status=OK          | slo=True  | tput= 904.2 | ttft= 291.0ms | tpot= 85.0ms | fit=  904.3 | cache=False
+    [W6_unseen_decode] step  1/12 | status=OK          | slo=True  | tput= 899.7 | ttft= 305.6ms | tpot= 86.3ms | fit=  899.7 | cache=True
+    [W6_unseen_decode] step  2/12 | status=OK          | slo=True  | tput= 900.0 | ttft= 316.3ms | tpot= 86.2ms | fit=  900.0 | cache=True
+    [W6_unseen_decode] step  3/12 | status=OK          | slo=True  | tput= 900.4 | ttft= 298.8ms | tpot= 85.8ms | fit=  900.4 | cache=True
+    [W6_unseen_decode] step  4/12 | status=OK          | slo=True  | tput= 885.7 | ttft= 336.6ms | tpot= 87.7ms | fit=  885.7 | cache=True
+    [W6_unseen_decode] step  5/12 | status=OK          | slo=True  | tput= 899.1 | ttft= 315.5ms | tpot= 86.2ms | fit=  899.1 | cache=True
+    [W6_unseen_decode] step  6/12 | status=OK          | slo=True  | tput= 885.5 | ttft= 339.2ms | tpot= 88.1ms | fit=  885.5 | cache=True
+    [W6_unseen_decode] step  7/12 | status=OK          | slo=True  | tput= 901.8 | ttft= 322.3ms | tpot= 85.5ms | fit=  901.8 | cache=True
+    [W6_unseen_decode] step  8/12 | status=OK          | slo=True  | tput= 904.4 | ttft= 289.4ms | tpot= 85.1ms | fit=  904.4 | cache=True
+    [W6_unseen_decode] step  9/12 | status=OK          | slo=True  | tput= 902.4 | ttft= 312.4ms | tpot= 85.6ms | fit=  902.4 | cache=True
+    [W6_unseen_decode] step 10/12 | status=OK          | slo=True  | tput= 902.8 | ttft= 308.1ms | tpot= 85.7ms | fit=  902.8 | cache=True
+    [W6_unseen_decode] step 11/12 | status=OK          | slo=True  | tput= 904.4 | ttft= 323.8ms | tpot= 85.2ms | fit=  904.4 | cache=True
+    [W6_unseen_decode] step 12/12 | status=OK          | slo=True  | tput= 889.5 | ttft= 321.6ms | tpot= 87.1ms | fit=  889.5 | cache=True
+    [W6_unseen_decode][ZeroLLM] step  1/12 | status=OK          | slo=True  | tput= 851.7 | ttft= 343.4ms | tpot= 93.2ms | fit=  851.7 | cache=False
+    [W6_unseen_decode][ZeroLLM] step  2/12 | status=OK          | slo=True  | tput= 848.3 | ttft= 339.7ms | tpot= 93.6ms | fit=  848.3 | cache=False
+    [W6_unseen_decode][ZeroLLM] step  3/12 | status=OK          | slo=True  | tput= 848.4 | ttft= 341.2ms | tpot= 93.3ms | fit=  848.4 | cache=False
+    [W6_unseen_decode][ZeroLLM] step  4/12 | status=OK          | slo=True  | tput= 849.0 | ttft= 324.2ms | tpot= 93.5ms | fit=  849.0 | cache=False
+    [W6_unseen_decode][ZeroLLM] step  5/12 | status=OK          | slo=True  | tput= 848.7 | ttft= 346.7ms | tpot= 93.9ms | fit=  848.7 | cache=True
+    [W6_unseen_decode][ZeroLLM] step  6/12 | status=OK          | slo=True  | tput= 851.7 | ttft= 329.6ms | tpot= 93.1ms | fit=  851.7 | cache=False
+    [W6_unseen_decode][ZeroLLM] step  7/12 | status=OK          | slo=True  | tput= 848.3 | ttft= 327.3ms | tpot= 93.8ms | fit=  848.3 | cache=True
+    [W6_unseen_decode][ZeroLLM] step  8/12 | status=OK          | slo=True  | tput= 847.8 | ttft= 322.3ms | tpot= 93.9ms | fit=  847.8 | cache=False
+    [W6_unseen_decode][ZeroLLM] step  9/12 | status=OK          | slo=True  | tput= 848.4 | ttft= 324.2ms | tpot= 93.7ms | fit=  848.4 | cache=True
+    [W6_unseen_decode][ZeroLLM] step 10/12 | status=OK          | slo=True  | tput= 850.7 | ttft= 336.6ms | tpot= 93.2ms | fit=  850.7 | cache=False
+    [W6_unseen_decode][ZeroLLM] step 11/12 | status=OK          | slo=True  | tput= 848.5 | ttft= 335.5ms | tpot= 93.6ms | fit=  848.5 | cache=False
+    [W6_unseen_decode][ZeroLLM] step 12/12 | status=OK          | slo=True  | tput= 848.0 | ttft= 332.7ms | tpot= 93.6ms | fit=  848.0 | cache=True
+    [W6_unseen_decode][ZeroLLM] step  1/12 | status=OK          | slo=True  | tput= 849.0 | ttft= 324.2ms | tpot= 93.5ms | fit=  849.0 | cache=True
+    [W6_unseen_decode][ZeroLLM] step  2/12 | status=OK          | slo=True  | tput= 851.7 | ttft= 343.4ms | tpot= 93.2ms | fit=  851.7 | cache=True
+    [W6_unseen_decode][ZeroLLM] step  3/12 | status=OK          | slo=True  | tput= 848.1 | ttft= 348.7ms | tpot= 93.5ms | fit=  848.1 | cache=True
+    [W6_unseen_decode][ZeroLLM] step  4/12 | status=OK          | slo=True  | tput= 848.5 | ttft= 335.5ms | tpot= 93.6ms | fit=  848.5 | cache=True
+    [W6_unseen_decode][ZeroLLM] step  5/12 | status=OK          | slo=True  | tput= 851.2 | ttft= 335.9ms | tpot= 93.1ms | fit=  851.2 | cache=False
+    [W6_unseen_decode][ZeroLLM] step  6/12 | status=OK          | slo=True  | tput= 849.5 | ttft= 345.7ms | tpot= 93.4ms | fit=  849.5 | cache=True
+    [W6_unseen_decode][ZeroLLM] step  7/12 | status=OK          | slo=True  | tput= 848.4 | ttft= 341.2ms | tpot= 93.3ms | fit=  848.4 | cache=True
+    [W6_unseen_decode][ZeroLLM] step  8/12 | status=OK          | slo=True  | tput= 847.8 | ttft= 322.3ms | tpot= 93.9ms | fit=  847.8 | cache=True
+    [W6_unseen_decode][ZeroLLM] step  9/12 | status=OK          | slo=True  | tput= 848.0 | ttft= 332.7ms | tpot= 93.6ms | fit=  848.0 | cache=True
+    [W6_unseen_decode][ZeroLLM] step 10/12 | status=OK          | slo=True  | tput= 851.7 | ttft= 329.6ms | tpot= 93.1ms | fit=  851.7 | cache=True
+    [W6_unseen_decode][ZeroLLM] step 11/12 | status=OK          | slo=True  | tput= 848.4 | ttft= 324.2ms | tpot= 93.7ms | fit=  848.4 | cache=True
+    [W6_unseen_decode][ZeroLLM] step 12/12 | status=OK          | slo=True  | tput= 847.4 | ttft= 325.4ms | tpot= 93.7ms | fit=  847.4 | cache=True
+    [W6_unseen_decode][ZeroLLM] step  1/12 | status=OK          | slo=True  | tput= 849.5 | ttft= 345.7ms | tpot= 93.4ms | fit=  849.5 | cache=True
+    [W6_unseen_decode][ZeroLLM] step  2/12 | status=OK          | slo=True  | tput= 848.3 | ttft= 339.7ms | tpot= 93.6ms | fit=  848.3 | cache=True
+    [W6_unseen_decode][ZeroLLM] step  3/12 | status=OK          | slo=True  | tput= 849.0 | ttft= 324.2ms | tpot= 93.5ms | fit=  849.0 | cache=True
+    [W6_unseen_decode][ZeroLLM] step  4/12 | status=OK          | slo=True  | tput= 847.8 | ttft= 322.3ms | tpot= 93.9ms | fit=  847.8 | cache=True
+    [W6_unseen_decode][ZeroLLM] step  5/12 | status=OK          | slo=True  | tput= 848.0 | ttft= 332.7ms | tpot= 93.6ms | fit=  848.0 | cache=True
+    [W6_unseen_decode][ZeroLLM] step  6/12 | status=OK          | slo=True  | tput= 851.7 | ttft= 329.6ms | tpot= 93.1ms | fit=  851.7 | cache=True
+    [W6_unseen_decode][ZeroLLM] step  7/12 | status=OK          | slo=True  | tput= 848.4 | ttft= 341.2ms | tpot= 93.3ms | fit=  848.4 | cache=True
+    [W6_unseen_decode][ZeroLLM] step  8/12 | status=OK          | slo=True  | tput= 848.3 | ttft= 327.3ms | tpot= 93.8ms | fit=  848.3 | cache=True
+    [W6_unseen_decode][ZeroLLM] step  9/12 | status=OK          | slo=True  | tput= 850.7 | ttft= 336.6ms | tpot= 93.2ms | fit=  850.7 | cache=True
+    [W6_unseen_decode][ZeroLLM] step 10/12 | status=OK          | slo=True  | tput= 851.7 | ttft= 343.4ms | tpot= 93.2ms | fit=  851.7 | cache=True
+    [W6_unseen_decode][ZeroLLM] step 11/12 | status=OK          | slo=True  | tput= 851.2 | ttft= 335.9ms | tpot= 93.1ms | fit=  851.2 | cache=True
+    [W6_unseen_decode][ZeroLLM] step 12/12 | status=OK          | slo=True  | tput= 848.7 | ttft= 346.7ms | tpot= 93.9ms | fit=  848.7 | cache=True
+    [W6_unseen_decode][ZeroLLM] step  1/12 | status=OK          | slo=True  | tput= 901.8 | ttft= 322.3ms | tpot= 85.5ms | fit=  901.8 | cache=True
+    [W6_unseen_decode][ZeroLLM] step  2/12 | status=OK          | slo=True  | tput= 899.7 | ttft= 305.6ms | tpot= 86.3ms | fit=  899.7 | cache=True
+    [W6_unseen_decode][ZeroLLM] step  3/12 | status=OK          | slo=True  | tput= 902.8 | ttft= 308.1ms | tpot= 85.7ms | fit=  902.8 | cache=True
+    [W6_unseen_decode][ZeroLLM] step  4/12 | status=OK          | slo=True  | tput= 900.0 | ttft= 316.3ms | tpot= 86.2ms | fit=  900.0 | cache=True
+    [W6_unseen_decode][ZeroLLM] step  5/12 | status=OK          | slo=True  | tput= 902.4 | ttft= 312.4ms | tpot= 85.6ms | fit=  902.4 | cache=True
+    [W6_unseen_decode][ZeroLLM] step  6/12 | status=OK          | slo=True  | tput= 901.5 | ttft= 303.6ms | tpot= 85.8ms | fit=  901.5 | cache=True
+    [W6_unseen_decode][ZeroLLM] step  7/12 | status=CRASH_ERROR | slo=False | tput=   0.0 | ttft=   0.0ms | tpot=  0.0ms | fit=   -2.0 | cache=False
+    [W6_unseen_decode][ZeroLLM] step  8/12 | status=OK          | slo=True  | tput= 889.5 | ttft= 321.6ms | tpot= 87.1ms | fit=  889.5 | cache=True
+    [W6_unseen_decode][ZeroLLM] step  9/12 | status=OK          | slo=True  | tput= 899.1 | ttft= 315.5ms | tpot= 86.2ms | fit=  899.1 | cache=True
+    [W6_unseen_decode][ZeroLLM] step 10/12 | status=OK          | slo=True  | tput= 900.4 | ttft= 298.8ms | tpot= 85.8ms | fit=  900.4 | cache=True
+    [W6_unseen_decode][ZeroLLM] step 11/12 | status=CRASH_ERROR | slo=False | tput=   0.0 | ttft=   0.0ms | tpot=  0.0ms | fit=   -2.0 | cache=False
+    [W6_unseen_decode][ZeroLLM] step 12/12 | status=OK          | slo=True  | tput= 904.4 | ttft= 289.4ms | tpot= 85.1ms | fit=  904.4 | cache=True
+    [W6_unseen_decode][ZeroLLM] step  1/12 | status=OK          | slo=True  | tput= 899.7 | ttft= 305.6ms | tpot= 86.3ms | fit=  899.7 | cache=True
+    [W6_unseen_decode][ZeroLLM] step  2/12 | status=OK          | slo=True  | tput= 901.8 | ttft= 322.3ms | tpot= 85.5ms | fit=  901.8 | cache=True
+    [W6_unseen_decode][ZeroLLM] step  3/12 | status=OK          | slo=True  | tput= 902.8 | ttft= 308.1ms | tpot= 85.7ms | fit=  902.8 | cache=True
+    [W6_unseen_decode][ZeroLLM] step  4/12 | status=OK          | slo=True  | tput= 900.0 | ttft= 316.3ms | tpot= 86.2ms | fit=  900.0 | cache=True
+    [W6_unseen_decode][ZeroLLM] step  5/12 | status=OK          | slo=True  | tput= 902.4 | ttft= 312.4ms | tpot= 85.6ms | fit=  902.4 | cache=True
+    [W6_unseen_decode][ZeroLLM] step  6/12 | status=OK          | slo=True  | tput= 901.5 | ttft= 303.6ms | tpot= 85.8ms | fit=  901.5 | cache=True
+    [W6_unseen_decode][ZeroLLM] step  7/12 | status=CRASH_ERROR | slo=False | tput=   0.0 | ttft=   0.0ms | tpot=  0.0ms | fit=   -2.0 | cache=True
+    [W6_unseen_decode][ZeroLLM] step  8/12 | status=OK          | slo=True  | tput= 885.7 | ttft= 336.6ms | tpot= 87.7ms | fit=  885.7 | cache=True
+    [W6_unseen_decode][ZeroLLM] step  9/12 | status=OK          | slo=True  | tput= 904.4 | ttft= 323.8ms | tpot= 85.2ms | fit=  904.4 | cache=True
+    [W6_unseen_decode][ZeroLLM] step 10/12 | status=OK          | slo=True  | tput= 889.5 | ttft= 321.6ms | tpot= 87.1ms | fit=  889.5 | cache=True
+    [W6_unseen_decode][ZeroLLM] step 11/12 | status=CRASH_ERROR | slo=False | tput=   0.0 | ttft=   0.0ms | tpot=  0.0ms | fit=   -2.0 | cache=True
+    [W6_unseen_decode][ZeroLLM] step 12/12 | status=OK          | slo=True  | tput= 904.4 | ttft= 289.4ms | tpot= 85.1ms | fit=  904.4 | cache=True
+    [W6_unseen_decode][ZeroLLM] step  1/12 | status=OK          | slo=True  | tput= 901.8 | ttft= 322.3ms | tpot= 85.5ms | fit=  901.8 | cache=True
+    [W6_unseen_decode][ZeroLLM] step  2/12 | status=OK          | slo=True  | tput= 899.7 | ttft= 305.6ms | tpot= 86.3ms | fit=  899.7 | cache=True
+    [W6_unseen_decode][ZeroLLM] step  3/12 | status=OK          | slo=True  | tput= 900.0 | ttft= 316.3ms | tpot= 86.2ms | fit=  900.0 | cache=True
+    [W6_unseen_decode][ZeroLLM] step  4/12 | status=OK          | slo=True  | tput= 902.8 | ttft= 308.1ms | tpot= 85.7ms | fit=  902.8 | cache=True
+    [W6_unseen_decode][ZeroLLM] step  5/12 | status=OK          | slo=True  | tput= 902.4 | ttft= 312.4ms | tpot= 85.6ms | fit=  902.4 | cache=True
+    [W6_unseen_decode][ZeroLLM] step  6/12 | status=OK          | slo=True  | tput= 901.5 | ttft= 303.6ms | tpot= 85.8ms | fit=  901.5 | cache=True
+    [W6_unseen_decode][ZeroLLM] step  7/12 | status=OK          | slo=True  | tput= 889.5 | ttft= 321.6ms | tpot= 87.1ms | fit=  889.5 | cache=True
+    [W6_unseen_decode][ZeroLLM] step  8/12 | status=OK          | slo=True  | tput= 900.4 | ttft= 298.8ms | tpot= 85.8ms | fit=  900.4 | cache=True
+    [W6_unseen_decode][ZeroLLM] step  9/12 | status=OK          | slo=True  | tput= 904.4 | ttft= 289.4ms | tpot= 85.1ms | fit=  904.4 | cache=True
+    [W6_unseen_decode][ZeroLLM] step 10/12 | status=CRASH_ERROR | slo=False | tput=   0.0 | ttft=   0.0ms | tpot=  0.0ms | fit=   -2.0 | cache=True
+    [W6_unseen_decode][ZeroLLM] step 11/12 | status=OK          | slo=True  | tput= 904.4 | ttft= 323.8ms | tpot= 85.2ms | fit=  904.4 | cache=True
+    [W6_unseen_decode][ZeroLLM] step 12/12 | status=OK          | slo=True  | tput= 899.1 | ttft= 315.5ms | tpot= 86.2ms | fit=  899.1 | cache=True
+
+  Method                           |   SLO% |  ExpTput | CondTput | 1stStep | Crash
+  --------------------------------------------------------------------------------
+  Default                          |   0.0% |      0.0 |      0.0 |     N/A |  0.00
+  Random_Safe                      | 100.0% |    856.8 |    856.8 |    4.00 |  5.00
+  Static_2Rule_Safe                | 100.0% |    897.9 |    897.9 |    3.33 |  3.33
+  Official_Optuna_TPE              |  66.7% |    612.9 |    919.4 |    5.00 |  4.67
+  Official_Safe_TPE                |  66.7% |    612.9 |    919.4 |    3.00 |  3.33
+  CrossAbl_KBv2_Rankerv2           | 100.0% |    901.0 |    901.0 |    4.67 |  0.00
+  CrossAbl_KBv4_Rankerv0_ExpOnly   | 100.0% |    904.0 |    904.0 |    1.00 |  0.67
+  CrossAbl_KBv2_Rankerv4           | 100.0% |    910.5 |    910.5 |    1.67 |  1.00
+  FullRSI_v4_M8                    | 100.0% |    906.3 |    906.3 |    1.00 |  0.67
+  FullRSI_v4_M100_Hybrid           | 100.0% |    911.0 |    911.0 |    1.00 |  0.33
+  ZeroLLM_v2                       | 100.0% |    851.7 |    851.7 |    1.00 |  0.00
+  ZeroLLM_v4                       | 100.0% |    904.4 |    904.4 |    1.00 |  1.67
+
+=== OFFLINE RANKER AUDIT ON W6_unseen_decode (pool=176 unique configs) ===
+  v0   | tau=+0.0000 | feas_tau=+0.0000 | hard_crash_rec=0.000 | hard_crash_prec=0.000 | ok_false_rej=0.000 | top1_feas=0.00 | top3_feas=0.00
+  v2   | tau=+0.3833 | feas_tau=-0.5192 | hard_crash_rec=0.429 | hard_crash_prec=0.562 | ok_false_rej=0.104 | top1_feas=1.00 | top3_feas=1.00
+  v4   | tau=+0.5073 | feas_tau=+0.2221 | hard_crash_rec=0.429 | hard_crash_prec=0.562 | ok_false_rej=0.104 | top1_feas=1.00 | top3_feas=1.00
+
+=== SEALED VERIFICATION (W6_unseen_decode sealed, 3 interleaved repeats) ===
+  Default                          | pass=0/3 | tput=  922.9 | ttft=35935.8ms | tpot=101.4ms
+  Official_Optuna_TPE              | pass=3/3 | tput= 1390.8 | ttft= 319.9ms | tpot= 95.8ms
+  Official_Safe_TPE                | pass=3/3 | tput= 1391.6 | ttft= 316.3ms | tpot= 95.8ms
+  CrossAbl_KBv4_Rankerv0_ExpOnly   | pass=0/3 | tput= 1369.1 | ttft= 335.0ms | tpot= 98.7ms
+  FullRSI_v4_M8                    | pass=0/3 | tput= 1369.7 | ttft= 331.3ms | tpot= 98.7ms
+  FullRSI_v4_M100_Hybrid           | pass=0/3 | tput= 1388.8 | ttft= 324.3ms | tpot= 96.4ms
+  ZeroLLM_v4                       | pass=0/3 | tput= 1362.1 | ttft= 333.5ms | tpot= 99.8ms
+
+Saved confirmatory report to: results/conf_w6_decode/confirmatory_W6_unseen_decode_summary.json

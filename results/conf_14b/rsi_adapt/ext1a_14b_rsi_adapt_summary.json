@@ -1,0 +1,390 @@
+{
+  "role": "rsi_adapt",
+  "model": "Qwen2.5-14B-Instruct",
+  "workload": "W5_14b_mixed",
+  "budget": 12,
+  "seeds": 2,
+  "adapt_record": {
+    "generation": 5,
+    "trigger_workload": "W4_14b_decode",
+    "accepted": true,
+    "old_metrics": {
+      "mean_kendall_tau": 0.0635,
+      "feasible_kendall_tau": 0.1137,
+      "crash_filter_recall": 0.0,
+      "crash_filter_precision": 0.0,
+      "ok_false_reject_rate": 0.0,
+      "top1_feasible_rate": 1.0,
+      "top3_feasible_rate": 1.0,
+      "num_records": 12
+    },
+    "new_metrics": {
+      "mean_kendall_tau": 0.7538,
+      "feasible_kendall_tau": 0.6444,
+      "crash_filter_recall": 1.0,
+      "crash_filter_precision": 1.0,
+      "ok_false_reject_rate": 0.0,
+      "top1_feasible_rate": 1.0,
+      "top3_feasible_rate": 1.0,
+      "num_records": 12
+    },
+    "num_rules": 13,
+    "rationale": "Gen-4 had three concrete misrankings on W4, and now all three are fixable by rule surgery rather than by adding new levers. (1) The best config (2048/512/0.75/16/pcache=False, fitness 435.05) was predicted rank 9 — because R11 gave 4096 a +1.5 bonus vs 2048's +1.0. Inverting that on decode-heavy fixes this and simultaneously fixes misrank #3 (4096/512/0.75/32/True pred_rank 1 vs true_rank 7). (2) The two CRASH_ERROR configs were the ONLY two chunked=False probes in the trajectory — both at mnbt=4096. Gen-4's R3 scope was long-input-only, so it let them through to pred_rank 5. Generalizing R3 to decode-heavy with p95_out>=400 (new R13) hard-rejects both. (3) The gmu=0.75 sweet spot is unchanged and dominant; we keep R10 as-is. Net change: mnbt ordering inverted on decode-heavy, chunked=False hard-rejected there, everything else preserved — a targeted fix rather than a re-tune. | Gate: PASSED (tau 0.0635 -> 0.7538, crash_recall=1.0, 3.1ms)",
+    "kb_path": "results/conf_14b/rsi_adapt/rsi_14b_gen/experience_kb_v5.json",
+    "ranker_path": "results/conf_14b/rsi_adapt/rsi_14b_gen/rank_and_filter_v5.py"
+  },
+  "comparison": {
+    "14B_Transfer7B_v4_M100": {
+      "seeds": 2,
+      "mean_best_feasible_tput": 345.12,
+      "mean_first_slo_step": 1.0,
+      "slo_success_rate": 1.0,
+      "mean_crashes": 0.0,
+      "best_config": {
+        "max_num_batched_tokens": 2048,
+        "max_num_seqs": 512,
+        "gpu_memory_utilization": 0.75,
+        "block_size": 32,
+        "enable_prefix_caching": true,
+        "enable_chunked_prefill": true,
+        "enforce_eager": true
+      },
+      "per_seed": [
+        {
+          "steps": 12,
+          "best_fitness": 345.5,
+          "best_feasible_tput": 345.5,
+          "first_slo_step": 1,
+          "crashes": 0,
+          "slo_achieved": true,
+          "curve_best_feasible_tput": [
+            328.36,
+            328.58,
+            328.58,
+            331.85,
+            331.85,
+            332.0,
+            332.0,
+            332.0,
+            345.5,
+            345.5,
+            345.5,
+            345.5
+          ],
+          "best_config": {
+            "max_num_batched_tokens": 2048,
+            "max_num_seqs": 512,
+            "gpu_memory_utilization": 0.75,
+            "block_size": 32,
+            "enable_prefix_caching": true,
+            "enable_chunked_prefill": true,
+            "enforce_eager": true
+          }
+        },
+        {
+          "steps": 12,
+          "best_fitness": 344.74,
+          "best_feasible_tput": 344.74,
+          "first_slo_step": 1,
+          "crashes": 0,
+          "slo_achieved": true,
+          "curve_best_feasible_tput": [
+            328.36,
+            330.2,
+            330.2,
+            330.2,
+            330.2,
+            330.2,
+            344.23,
+            344.23,
+            344.23,
+            344.23,
+            344.74,
+            344.74
+          ],
+          "best_config": {
+            "max_num_batched_tokens": 2048,
+            "max_num_seqs": 256,
+            "gpu_memory_utilization": 0.75,
+            "block_size": 32,
+            "enable_prefix_caching": true,
+            "enable_chunked_prefill": true,
+            "enforce_eager": false
+          }
+        }
+      ]
+    },
+    "14B_Adapted_v5_M100": {
+      "seeds": 2,
+      "mean_best_feasible_tput": 344.23,
+      "mean_first_slo_step": 1.0,
+      "slo_success_rate": 1.0,
+      "mean_crashes": 0.0,
+      "best_config": {
+        "max_num_batched_tokens": 2048,
+        "max_num_seqs": 256,
+        "gpu_memory_utilization": 0.75,
+        "block_size": 32,
+        "enable_prefix_caching": true,
+        "enable_chunked_prefill": true,
+        "enforce_eager": false
+      },
+      "per_seed": [
+        {
+          "steps": 12,
+          "best_fitness": 344.74,
+          "best_feasible_tput": 344.74,
+          "first_slo_step": 1,
+          "crashes": 0,
+          "slo_achieved": true,
+          "curve_best_feasible_tput": [
+            330.2,
+            330.2,
+            330.2,
+            330.2,
+            344.74,
+            344.74,
+            344.74,
+            344.74,
+            344.74,
+            344.74,
+            344.74,
+            344.74
+          ],
+          "best_config": {
+            "max_num_batched_tokens": 2048,
+            "max_num_seqs": 256,
+            "gpu_memory_utilization": 0.75,
+            "block_size": 32,
+            "enable_prefix_caching": true,
+            "enable_chunked_prefill": true,
+            "enforce_eager": false
+          }
+        },
+        {
+          "steps": 12,
+          "best_fitness": 343.71,
+          "best_feasible_tput": 343.71,
+          "first_slo_step": 1,
+          "crashes": 0,
+          "slo_achieved": true,
+          "curve_best_feasible_tput": [
+            329.66,
+            329.66,
+            329.66,
+            330.46,
+            330.46,
+            331.85,
+            331.85,
+            332.0,
+            343.71,
+            343.71,
+            343.71,
+            343.71
+          ],
+          "best_config": {
+            "max_num_batched_tokens": 2048,
+            "max_num_seqs": 512,
+            "gpu_memory_utilization": 0.75,
+            "block_size": 128,
+            "enable_prefix_caching": true,
+            "enable_chunked_prefill": true,
+            "enforce_eager": true
+          }
+        }
+      ]
+    },
+    "14B_Adapted_v5_ZeroLLM": {
+      "seeds": 2,
+      "mean_best_feasible_tput": 344.87,
+      "mean_first_slo_step": 1.0,
+      "slo_success_rate": 1.0,
+      "mean_crashes": 0.0,
+      "best_config": {
+        "max_num_batched_tokens": 2048,
+        "max_num_seqs": 512,
+        "gpu_memory_utilization": 0.75,
+        "block_size": 32,
+        "enable_prefix_caching": true,
+        "enable_chunked_prefill": true,
+        "enforce_eager": true
+      },
+      "per_seed": [
+        {
+          "steps": 12,
+          "best_fitness": 344.23,
+          "best_feasible_tput": 344.23,
+          "first_slo_step": 1,
+          "crashes": 0,
+          "slo_achieved": true,
+          "curve_best_feasible_tput": [
+            330.46,
+            331.36,
+            331.36,
+            331.65,
+            331.85,
+            331.85,
+            331.85,
+            331.85,
+            344.23,
+            344.23,
+            344.23,
+            344.23
+          ],
+          "best_config": {
+            "max_num_batched_tokens": 2048,
+            "max_num_seqs": 512,
+            "gpu_memory_utilization": 0.75,
+            "block_size": 16,
+            "enable_prefix_caching": true,
+            "enable_chunked_prefill": true,
+            "enforce_eager": false
+          }
+        },
+        {
+          "steps": 12,
+          "best_fitness": 345.5,
+          "best_feasible_tput": 345.5,
+          "first_slo_step": 1,
+          "crashes": 0,
+          "slo_achieved": true,
+          "curve_best_feasible_tput": [
+            328.36,
+            328.45,
+            331.85,
+            331.85,
+            331.85,
+            331.85,
+            331.85,
+            331.85,
+            344.23,
+            344.23,
+            345.5,
+            345.5
+          ],
+          "best_config": {
+            "max_num_batched_tokens": 2048,
+            "max_num_seqs": 512,
+            "gpu_memory_utilization": 0.75,
+            "block_size": 32,
+            "enable_prefix_caching": true,
+            "enable_chunked_prefill": true,
+            "enforce_eager": true
+          }
+        }
+      ]
+    }
+  },
+  "sealed": {
+    "14B_Transfer7B_v4_M100": {
+      "workload_id": "W5_14b_mixed",
+      "split": "sealed",
+      "config": {
+        "max_num_batched_tokens": 2048,
+        "max_num_seqs": 512,
+        "gpu_memory_utilization": 0.75,
+        "block_size": 32,
+        "enable_prefix_caching": true,
+        "enable_chunked_prefill": true,
+        "enforce_eager": true
+      },
+      "config_hash": "14d8a521e0cb1992",
+      "status": "OK",
+      "throughput_tok_s": 451.74,
+      "goodput_tok_s": 164.3,
+      "p50_ttft_ms": 5832.77,
+      "p95_ttft_ms": 13706.05,
+      "p50_tpot_ms": 148.56,
+      "p95_tpot_ms": 165.81,
+      "slo_met": false,
+      "fitness": -0.839487,
+      "startup_s": 42.01,
+      "elapsed_s": 123.19,
+      "completed_requests": 299,
+      "failed_requests": 0,
+      "from_cache": false,
+      "error_msg": "",
+      "extra": {}
+    },
+    "14B_Adapted_v5_M100": {
+      "workload_id": "W5_14b_mixed",
+      "split": "sealed",
+      "config": {
+        "max_num_batched_tokens": 2048,
+        "max_num_seqs": 256,
+        "gpu_memory_utilization": 0.75,
+        "block_size": 32,
+        "enable_prefix_caching": true,
+        "enable_chunked_prefill": true,
+        "enforce_eager": false
+      },
+      "config_hash": "38700e8bbbbe09db",
+      "status": "OK",
+      "throughput_tok_s": 453.19,
+      "goodput_tok_s": 164.83,
+      "p50_ttft_ms": 5832.75,
+      "p95_ttft_ms": 13309.25,
+      "p50_tpot_ms": 147.58,
+      "p95_tpot_ms": 168.27,
+      "slo_met": false,
+      "fitness": -0.834701,
+      "startup_s": 63.02,
+      "elapsed_s": 143.85,
+      "completed_requests": 299,
+      "failed_requests": 0,
+      "from_cache": false,
+      "error_msg": "",
+      "extra": {}
+    },
+    "14B_Adapted_v5_ZeroLLM": {
+      "workload_id": "W5_14b_mixed",
+      "split": "sealed",
+      "config": {
+        "max_num_batched_tokens": 2048,
+        "max_num_seqs": 512,
+        "gpu_memory_utilization": 0.75,
+        "block_size": 32,
+        "enable_prefix_caching": true,
+        "enable_chunked_prefill": true,
+        "enforce_eager": true
+      },
+      "config_hash": "14d8a521e0cb1992",
+      "status": "OK",
+      "throughput_tok_s": 450.38,
+      "goodput_tok_s": 164.08,
+      "p50_ttft_ms": 5907.36,
+      "p95_ttft_ms": 13803.12,
+      "p50_tpot_ms": 148.96,
+      "p95_tpot_ms": 168.07,
+      "slo_met": false,
+      "fitness": -0.840616,
+      "startup_s": 42.01,
+      "elapsed_s": 123.27,
+      "completed_requests": 299,
+      "failed_requests": 0,
+      "from_cache": false,
+      "error_msg": "",
+      "extra": {}
+    }
+  },
+  "offline_v4_on_14b_pool": {
+    "mean_kendall_tau": 0.0972,
+    "feasible_kendall_tau": 0.0972,
+    "crash_filter_recall": 0.0,
+    "crash_filter_precision": 0.0,
+    "ok_false_reject_rate": 0.0,
+    "top1_feasible_rate": 1.0,
+    "top3_feasible_rate": 1.0,
+    "num_records": 34
+  },
+  "offline_v5_on_14b_pool": {
+    "mean_kendall_tau": 0.0972,
+    "feasible_kendall_tau": 0.0972,
+    "crash_filter_recall": 0.0,
+    "crash_filter_precision": 0.0,
+    "ok_false_reject_rate": 0.0,
+    "top1_feasible_rate": 1.0,
+    "top3_feasible_rate": 1.0,
+    "num_records": 34
+  }
+}

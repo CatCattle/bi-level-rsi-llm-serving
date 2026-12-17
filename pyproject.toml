@@ -1,0 +1,13 @@
+[project]
+name = "f9-rsi-vllm"
+version = "0.1.0"
+description = "Bi-Level RSI for Heterogeneous vLLM-Ascend Serving Configuration Optimization"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "matplotlib>=3.9.0",
+    "optuna>=4.0.0",
+]
+
+[tool.uv]
+package = false
