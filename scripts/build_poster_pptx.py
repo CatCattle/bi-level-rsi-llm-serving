@@ -31,6 +31,8 @@ FIG_MAIN = ROOT / "results" / "poster_assets" / "poster_unified_main.png"
 FIG_POLARITY = ROOT / "results" / "poster_assets" / "poster_unified_polarity.png"
 FIG_MARGIN = ROOT / "results" / "poster_assets" / "poster_unified_margin.png"
 
+REPO_URL = "https://github.com/CatCattle/bi-level-rsi-llm-serving"
+
 FONT_SANS = "Helvetica Neue"
 
 # Harmonized Best-Poster Editorial Palette
@@ -309,20 +311,22 @@ def build_poster() -> None:
     tfm = tb_meta.text_frame
     tfm.word_wrap = True
     meta_lines = [
-        [("Authors: ", C_INK, True), ("[TODO: Member 1, Member 2]", C_TODO, False), ("   ·   ", C_MUTED, False), ("Student IDs: ", C_INK, True), ("[TODO: Student IDs]", C_TODO, False)],
-        [("Email: ", C_INK, True), ("[TODO: member1@link.cuhk.edu.cn]", C_TODO, False), ("   ·   ", C_MUTED, False), ("Code & Data: ", C_INK, True), ("[TODO: GitHub Repo URL]", C_TODO, False)],
+        [("Authors: ", C_INK, True, None), ("[TODO: Member 1, Member 2]", C_TODO, False, None), ("   ·   ", C_MUTED, False, None), ("Student IDs: ", C_INK, True, None), ("[TODO: Student IDs]", C_TODO, False, None)],
+        [("Email: ", C_INK, True, None), ("[TODO: member1@link.cuhk.edu.cn]", C_TODO, False, None), ("   ·   ", C_MUTED, False, None), ("Code & Data: ", C_INK, True, None), (REPO_URL, C_NAVY, True, REPO_URL)],
     ]
     for idx, segs in enumerate(meta_lines):
         pm = tfm.paragraphs[0] if idx == 0 else tfm.add_paragraph()
         pm.alignment = PP_ALIGN.CENTER
         pm.space_after = Pt(4)
-        for txt, col, bld in segs:
+        for txt, col, bld, href in segs:
             r = pm.add_run()
             r.text = txt
             r.font.name = FONT_SANS
-            r.font.size = Pt(14.8)
+            r.font.size = Pt(14.0 if href else 14.8)
             r.font.bold = bld
             r.font.color.rgb = col
+            if href:
+                r.hyperlink.address = href
 
     # =====================================================================
     # TWO-COLUMN BALANCED CARD GRID (y = 3.16 .. 22.84)
@@ -639,12 +643,13 @@ def build_poster() -> None:
 
     pr2 = tfr.add_paragraph()
     pr2.alignment = PP_ALIGN.CENTER
-    r_todo = pr2.add_run()
-    r_todo.text = "[TODO: Insert Public GitHub Repository URL / QR Code]"
-    r_todo.font.name = FONT_SANS
-    r_todo.font.size = Pt(10.6)
-    r_todo.font.bold = True
-    r_todo.font.color.rgb = C_TODO
+    r_url = pr2.add_run()
+    r_url.text = REPO_URL
+    r_url.font.name = FONT_SANS
+    r_url.font.size = Pt(10.8)
+    r_url.font.bold = True
+    r_url.font.color.rgb = C_NAVY
+    r_url.hyperlink.address = REPO_URL
 
     prs.save(str(OUT_PPTX))
     print(f"Saved unified Outstanding-Paper A2 Poster: {OUT_PPTX} ({OUT_PPTX.stat().st_size / 1024:.1f} KiB)")
