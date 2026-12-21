@@ -31,14 +31,15 @@ PDF_DIR = ROOT / "report_latex" / "figures"
 PNG_DIR.mkdir(parents=True, exist_ok=True)
 PDF_DIR.mkdir(parents=True, exist_ok=True)
 
-# Unified Best-Paper editorial styling (NeurIPS / OSDI / ICML clean systems aesthetic)
-INK = "#0F172A"
-MUTED = "#475569"
-SPINE = "#334155"
+# Unified Figure Gallery x Flaticon Lineal Color styling
+INK = "#1E293B"
+MUTED = "#64748B"
+SPINE = "#475569"
 GRID = "#E2E8F0"
 
 plt.rcParams.update({
-    "font.family": "DejaVu Sans",
+    "font.family": "sans-serif",
+    "font.sans-serif": ["DejaVu Sans"],
     "font.size": 8.4,
     "axes.titlesize": 8.8,
     "axes.titleweight": "bold",
@@ -46,8 +47,9 @@ plt.rcParams.update({
     "axes.titlepad": 6.0,
     "axes.labelsize": 8.3,
     "axes.labelcolor": INK,
+    "axes.facecolor": "#FAFBFD",
     "axes.edgecolor": SPINE,
-    "axes.linewidth": 0.8,
+    "axes.linewidth": 0.75,
     "xtick.labelsize": 7.8,
     "ytick.labelsize": 7.8,
     "xtick.color": SPINE,
@@ -63,22 +65,22 @@ plt.rcParams.update({
     "hatch.linewidth": 0.65,
 })
 
-# Cohesive high-contrast semantic palette (distinct hues paired with markers/hatching)
+# Cohesive muted academic gallery palette (matching Figures 1-4)
 C_DEFAULT = "#94A3B8"   # Cool slate gray: fixed Default
 C_RAND    = "#CBD5E1"   # Light cool slate: Random + Guard
 C_STATIC  = "#64748B"   # Charcoal slate: Static-2
-C_TPE     = "#D95F02"   # Burnt terracotta: Unfiltered TPE & NVIDIA A100
-C_TPEG    = "#F59E0B"   # Warm amber: TPE + Guard / secondary warm
+C_TPE     = "#E06D44"   # Warm terracotta: Unfiltered TPE & NVIDIA A100
+C_TPEG    = "#F4A261"   # Soft amber: TPE + Guard / secondary warm
 C_KB2R2   = "#60A5FA"   # Soft sky blue: KB2/R2
-C_KB4R0   = "#8B5CF6"   # Muted violet: KB4/R0 (Experience-Only)
+C_KB4R0   = "#7C6FA8"   # Muted periwinkle-violet: KB4/R0 (Experience-Only)
 C_KB2R4   = "#14B8A6"   # Crisp teal: KB2/R4 (Code Upgrade)
-C_RSI     = "#1D4ED8"   # Deep editorial cobalt: Full M8 & Ascend 910C
-C_RSI_DK  = "#1E3A8A"   # Midnight navy: Full M100
+C_RSI     = "#3B71CA"   # Editorial cobalt: Full M8 & Ascend 910C
+C_RSI_DK  = "#1E40AF"   # Deep cobalt: Full M100
 C_ZERO2   = "#94A3B8"   # Muted steel: Zero v2
 C_ZERO2_B = "#64748B"   # Steel slate for Zero v2 distinct from Default
-C_ZERO4   = "#0F766E"   # Deep emerald teal: Zero v4 (Code-only Hero)
+C_ZERO4   = "#0D9488"   # Academic teal: Zero v4 (Code-only Hero)
 C_PASS    = "#0F766E"
-C_FAIL    = "#B91C1C"
+C_FAIL    = "#C2410C"
 
 
 def style_ax(ax: plt.Axes, ygrid: bool = True) -> None:
