@@ -142,13 +142,13 @@ def make_fig0_unified_pipeline() -> None:
 
     # Outer 3 boxes
     draw_box(ax, 0.38, 2.74, 2.74, 1.12, "Failure Attribution",
-             "Extract OOM / invalid crashes,\ntop feasible configs & inversions",
+             "Extract crashes, top feasible\nconfigs, and rank inversions",
              "#FFFFFF", C_BLUE, C_NAVY, badge="1", badge_col=C_BLUE)
     draw_box(ax, 3.62, 2.74, 2.74, 1.12, "Meta-LLM Rewrite",
-             "Update scoped KB rules &\nrewrite Python ranker module",
+             "Update scoped experience rules\nand rewrite Python ranker",
              "#FFFFFF", C_BLUE, C_NAVY, badge="2", badge_col=C_BLUE)
-    draw_box(ax, 6.86, 2.74, 2.76, 1.12, "Replay & AST Gate",
-             "Offline replay; Testbed B adds\nAST sandbox (promote or keep)",
+    draw_box(ax, 6.86, 2.74, 2.76, 1.12, "Replay and AST Gate",
+             "Offline replay; Testbed B adds\nAST sandbox before promotion",
              "#FFFFFF", C_NAVY, C_NAVY, badge="3", badge_col=C_NAVY)
 
     # Arrows inside Outer Loop
@@ -160,7 +160,7 @@ def make_fig0_unified_pipeline() -> None:
     retry = FancyArrowPatch((8.24, 3.88), (5.00, 3.88), connectionstyle="arc3,rad=0.14",
                             arrowstyle="-|>,head_length=5,head_width=3", color=C_CRIMSON, lw=1.15, linestyle="--", zorder=4)
     ax.add_patch(retry)
-    ax.text(6.62, 4.24, "Fail: repair retry", ha="center", va="center", fontsize=7.6, fontweight="bold", color=C_CRIMSON, zorder=5)
+    ax.text(6.62, 4.24, "Retry on gate failure", ha="center", va="center", fontsize=7.6, fontweight="bold", color=C_CRIMSON, zorder=5)
 
     # Inner Loop container (bottom left/center)
     inner_bg = FancyBboxPatch(
@@ -171,14 +171,14 @@ def make_fig0_unified_pipeline() -> None:
     ax.add_patch(inner_bg)
     ax.text(0.36, 1.90, "INNER LOOP", ha="left", va="center", fontsize=7.8, fontweight="bold", color="white",
             bbox=dict(boxstyle="round,pad=0.22", fc=C_TEAL, ec="none"), zorder=4)
-    ax.text(1.56, 1.90, "Low-Budget Search  (12 Trials · Margin-Aware in B)", ha="left", va="center",
-            fontsize=8.0, fontweight="bold", color=C_TEAL, zorder=4)
+    ax.text(1.56, 1.90, "Low-Budget Search, 12 Trials (Margin-Aware in B)", ha="left", va="center",
+            fontsize=7.9, fontweight="bold", color=C_TEAL, zorder=4)
 
     draw_box(ax, 0.38, 0.48, 2.66, 1.12, "Candidate Pool",
-             "KB-guided LLM proposals\nor full-grid CPU sweep (0 LLM)",
+             "Rule-guided LLM proposals\nor full-grid sweep (zero LLM)",
              "#FFFFFF", C_TEAL, C_TEAL)
-    draw_box(ax, 3.56, 0.48, 2.66, 1.12, "Evolved White-Box Filter",
-             "Reject likely crashes & rank\ncandidates on CPU (~17 ms in A)",
+    draw_box(ax, 3.56, 0.48, 2.66, 1.12, "Evolved Python Filter",
+             "Filter likely crashes and rank\ncandidates on CPU (17 ms in A)",
              "#FFFFFF", C_TEAL, C_TEAL)
 
     ax.add_patch(FancyArrowPatch((3.06, 1.04), (3.54, 1.04), arrowstyle="-|>,head_length=5,head_width=3",
@@ -194,20 +194,20 @@ def make_fig0_unified_pipeline() -> None:
     ax.text(6.92, 1.90, "FIXED EVALUATOR", ha="left", va="center", fontsize=7.8, fontweight="bold", color="white",
             bbox=dict(boxstyle="round,pad=0.22", fc=C_ORANGE, ec="none"), zorder=4)
     draw_box(ax, 6.94, 0.48, 2.68, 1.12, "Real Serving Engine",
-             "Ascend 910C · A100 · Tesla T4\nThroughput, latency & margin",
+             "Ascend 910C, A100, and Tesla T4\nThroughput, latency, and margin",
              "#FFFFFF", C_ORANGE, "#9A3412")
 
     # Top-1 arrow from Filter -> Evaluator
     ax.add_patch(FancyArrowPatch((6.24, 1.04), (6.92, 1.04), arrowstyle="-|>,head_length=5.5,head_width=3.2",
                                  color=INK, lw=1.55, zorder=5))
-    ax.text(6.58, 1.22, "Top-1", ha="center", va="bottom", fontsize=7.9, fontweight="bold", color=INK, zorder=5)
+    ax.text(6.58, 1.22, "Top 1", ha="center", va="bottom", fontsize=7.9, fontweight="bold", color=INK, zorder=5)
 
     # Per-query telemetry & margin feedback arrow along bottom
     ax.plot([8.28, 8.28, 1.71, 1.71], [0.46, 0.25, 0.25, 0.46], color=C_TEAL, lw=1.25, zorder=3)
     ax.add_patch(FancyArrowPatch((1.71, 0.34), (1.71, 0.47), arrowstyle="-|>,head_length=4.5,head_width=2.8",
                                  color=C_TEAL, lw=1.25, zorder=4))
-    ax.text(4.95, 0.25, "Per-query telemetry (+ margin feedback in Testbed B)", ha="center", va="center",
-            fontsize=7.5, fontweight="bold", color=C_TEAL,
+    ax.text(4.95, 0.25, "Per-query telemetry (with margin feedback in Testbed B)", ha="center", va="center",
+            fontsize=7.4, fontweight="bold", color=C_TEAL,
             bbox=dict(boxstyle="round,pad=0.16", fc="#FFFFFF", ec="#99F6E4", lw=0.8), zorder=5)
 
     # Completed trajectory arrow: Evaluator -> Outer Loop Box 1
@@ -222,7 +222,7 @@ def make_fig0_unified_pipeline() -> None:
     ax.plot([7.70, 7.70, 4.89, 4.89], [2.72, 2.18, 2.18, 1.62], color=C_BLUE, lw=1.45, zorder=3)
     ax.add_patch(FancyArrowPatch((4.89, 1.80), (4.89, 1.61), arrowstyle="-|>,head_length=5,head_width=3",
                                  color=C_BLUE, lw=1.45, zorder=4))
-    ax.text(6.32, 2.18, "Deploy frozen rules & ranker", ha="center", va="center",
+    ax.text(6.32, 2.18, "Deploy frozen rules and ranker", ha="center", va="center",
             fontsize=7.6, fontweight="bold", color=C_NAVY,
             bbox=dict(boxstyle="round,pad=0.16", fc="#EFF6FF", ec="#93C5FD", lw=0.8), zorder=5)
 
@@ -272,9 +272,9 @@ def make_fig_dual_polarity() -> None:
     # Panel (a): Hardware Sensitivity Reversal (Testbed A)
     style_ax(ax1)
     labels = [
-        f"Mem Cap\n0.75→0.82\n(n={len(g82_910)})",
-        f"Mem Cap\n0.75→0.88\n(n={len(g88_910)})",
-        f"Graph→\nEager Mode\n(n={len(eag_910)})",
+        f"Memory Cap\n0.75 to 0.82\n(n = {len(g82_910)})",
+        f"Memory Cap\n0.75 to 0.88\n(n = {len(g88_910)})",
+        f"Graph to\nEager Mode\n(n = {len(eag_910)})",
     ]
     med_910 = [float(np.median(g82_910)), float(np.median(g88_910)), float(np.median(eag_910))]
     med_a100 = [float(np.median(g82_a100)), float(np.median(g88_a100)), float(np.median(eag_a100))]
@@ -288,7 +288,7 @@ def make_fig_dual_polarity() -> None:
     x = np.arange(len(labels))
     w = 0.34
     b1 = ax1.bar(x - w / 2, med_910, yerr=iqr_910, capsize=2.8, error_kw=dict(ecolor=INK, lw=0.9),
-                 width=w, color=C_BLUE, edgecolor="white", linewidth=0.6, label="Ascend 910C (56–85% hi-mem OOM)", zorder=3)
+                 width=w, color=C_BLUE, edgecolor="white", linewidth=0.6, label="Ascend 910C (56–85% high-memory OOM)", zorder=3)
     b2 = ax1.bar(x + w / 2, med_a100, yerr=iqr_a100, capsize=2.8, error_kw=dict(ecolor=INK, lw=0.9),
                  width=w, color=C_ORANGE, edgecolor="white", linewidth=0.6, label="NVIDIA A100 (0% OOM, 100% eager miss)", zorder=3)
     ax1.axhline(0.0, color=SPINE, linewidth=0.95, zorder=2)
@@ -306,11 +306,11 @@ def make_fig_dual_polarity() -> None:
 
     ax1.set_xticks(x)
     ax1.set_xticklabels(labels, fontsize=8.1)
-    ax1.set_ylabel("Median Δ P95 TPOT (ms)")
+    ax1.set_ylabel("Median P95 TPOT Change (ms)")
     ax1.set_title(f"(a) Stack Sensitivity: 910C vs. A100 ({len(common_ok)} Shared Configs)", loc="left", fontsize=9.4)
     ax1.set_ylim(-8.5, 44.5)
     ax1.set_xlim(-0.52, 2.52)
-    ax1.legend(loc="upper left", frameon=True, facecolor="white", edgecolor="#CBD5E1", fontsize=7.4)
+    ax1.legend(loc="upper left", frameon=True, facecolor="white", edgecolor="#CBD5E1", fontsize=7.3)
 
     # Panel (b): Traffic-Overlap Speculative Polarity Reversal (Testbed B, Exp 5 exact values)
     tpot_mat = np.array([
@@ -319,11 +319,10 @@ def make_fig_dual_polarity() -> None:
         [67.7, 26.5, 19.4],   # High 100% copy
     ])
     acc_txt = [
-        ["off\n(base)", "0.8% acc\n1.08×", "0.4% acc\n1.00×"],
-        ["off\n(base)", "18.6% acc\n1.00×", "13.9% acc\n1.04×"],
-        ["off\n(base)", "70.6% acc\n2.55×", "71.3% acc\n3.49×"],
+        ["Baseline", "0.8% accept\n1.08×", "0.4% accept\n1.00×"],
+        ["Baseline", "18.6% accept\n1.00×", "13.9% accept\n1.04×"],
+        ["Baseline", "70.6% accept\n2.55×", "71.3% accept\n3.49×"],
     ]
-    # Color by speedup (green=fast, red=slow): map P95 TPOT inverted with RdYlGn_r
     im = ax2.imshow(tpot_mat, cmap="RdYlGn_r", vmin=16, vmax=80, aspect="auto")
     for r in range(3):
         for c in range(3):
@@ -332,14 +331,14 @@ def make_fig_dual_polarity() -> None:
             ax2.text(c, r - 0.14, f"{v:.1f} ms", ha="center", va="center",
                      fontsize=8.6, fontweight="bold", color=txt_col)
             ax2.text(c, r + 0.22, acc_txt[r][c], ha="center", va="center",
-                     fontsize=7.3, fontweight="bold" if (r == 2 and c == 2) else "normal", color=txt_col, linespacing=1.08)
+                     fontsize=7.2, fontweight="bold" if (r == 2 and c == 2) else "normal", color=txt_col, linespacing=1.08)
 
     ax2.set_xticks([0, 1, 2])
-    ax2.set_xticklabels(["off", "ngram_3", "ngram_5"], fontsize=8.4)
+    ax2.set_xticklabels(["Off", "3-gram", "5-gram"], fontsize=8.4)
     ax2.set_yticks([0, 1, 2])
     ax2.set_yticklabels(["0% Copy\n(Novel)", "45% Copy\n(Mixed)", "100% Copy\n(Refactor)"], fontsize=8.1)
-    ax2.set_xlabel("Speculative Decoding Knob (Tesla T4, Fixed Trace)")
-    ax2.set_title("(b) Traffic Reversal: Speculative Decoding (T4 3×3)", loc="left", fontsize=9.6)
+    ax2.set_xlabel("Speculative Decoding Mode (Tesla T4, Fixed Trace)")
+    ax2.set_title("(b) Traffic Reversal: Speculative Decoding (T4 3×3)", loc="left", fontsize=9.5)
     for sp in ax2.spines.values():
         sp.set_visible(True)
         sp.set_color("#CBD5E1")
@@ -347,7 +346,7 @@ def make_fig_dual_polarity() -> None:
 
     cbar = fig.colorbar(im, ax=ax2, fraction=0.048, pad=0.03)
     cbar.ax.tick_params(labelsize=7.5)
-    cbar.set_label("P95 TPOT (ms, ↓ better)", fontsize=7.8)
+    cbar.set_label("P95 TPOT (ms, lower is better)", fontsize=7.6)
 
     save_dual(fig, "fig_dual_polarity_inversion")
 
@@ -365,7 +364,7 @@ def make_fig_closing_tail_cliff() -> None:
         style_ax(a)
 
     # Panel (a): Exp 1 5-Group Factorial Control (T4 W5, 3 unseen 90s traces)
-    groups = ["A (v4)\nb=2048", "B (v4)\nb=512", "C (Rnd)\nb=512", "D (Rnd)\nb=2048", "E (Rnd)\ngmu=.82"]
+    groups = ["Group A\n2048", "Group B\n512", "Group C\n512", "Group D\n2048", "Group E\nMem 0.82"]
     ttft_m = [1295.2, 1203.0, 1248.8, 1169.7, 1222.2]
     ttft_sd = [199.7, 167.8, 181.5, 153.7, 146.0]
     cols1 = [C_BLUE, "#60A5FA", C_ORANGE, "#FB923C", C_SLATE]
@@ -375,18 +374,19 @@ def make_fig_closing_tail_cliff() -> None:
     ax1.axhline(1120.0, color=C_CRIMSON, linestyle="--", lw=1.05, label="TTFT SLO (1120 ms)", zorder=4)
     ax1.annotate("−92 ms", xy=(0.5, 1535), ha="center", va="bottom", fontsize=7.8, fontweight="bold", color=C_NAVY)
     ax1.annotate("−79 ms\n(reversed)", xy=(2.5, 1465), ha="center", va="bottom", fontsize=7.4, fontweight="bold", color=C_CRIMSON, linespacing=0.95)
-    ax1.text(2.0, 270, "0/15 met both SLOs\n14.9% spec acc · TPOT 168–176ms", ha="center", va="center",
-             fontsize=7.1, fontweight="bold", color="#9A3412",
+    ax1.text(2.0, 270, "0/15 met both SLOs\n14.9% accept, TPOT 168–176 ms", ha="center", va="center",
+             fontsize=7.0, fontweight="bold", color="#9A3412",
              bbox=dict(boxstyle="round,pad=0.22", fc="#FFF7ED", ec="#FDBA74", lw=0.8), zorder=5)
     ax1.set_xticks(x1)
     ax1.set_xticklabels(groups, fontsize=7.1)
+    ax1.set_xlabel("Batch Token Limit (A–D) or Memory Cap (E)", fontsize=7.3)
     ax1.set_ylabel("P95 TTFT (ms)")
     ax1.set_ylim(0, 2020)
-    ax1.set_title("(a) T4 Factorial Diagnosis (Exp 1)", loc="left", fontsize=9.2)
+    ax1.set_title("(a) T4 Factorial Control (Exp 1)", loc="left", fontsize=9.2)
     ax1.legend(loc="upper right", frameon=True, facecolor="white", edgecolor="#CBD5E1", fontsize=6.8)
 
-    # Panel (b): Exp 2b Blind 90s Audit across 3 Brand-New Traces (T4 W5)
-    methods2 = ["Ours v4\n(Tput)", "Post-Hoc\n(99%)", "Margin-RSI\n(Search-Time)"]
+    # Panel (b): Exp 2b Blind 90s Audit across 3 Disjoint Traces (T4 W5)
+    methods2 = ["Ours v4\n(Throughput)", "Post-Hoc\n(99%)", "Margin-RSI\n(Search-Time)"]
     joint_pass = [33.3, 33.3, 77.8]
     tpot_pass = [33.3, 33.3, 100.0]
     tpot_vals = [161.1, 161.6, 100.8]
@@ -412,12 +412,22 @@ def make_fig_closing_tail_cliff() -> None:
     ax2_r.set_ylabel("P95 TPOT (ms)", color=C_CRIMSON, fontsize=8.2)
     ax2_r.tick_params(axis="y", colors=C_CRIMSON, labelsize=7.8)
     ax2_r.set_ylim(55, 225)
-    ax2_r.text(2.0, 82.0, "100.8±7.9ms\n(−60.3ms, 5.4× SD↓)", ha="center", va="top",
-               fontsize=6.8, fontweight="bold", color=C_CRIMSON,
-               bbox=dict(boxstyle="round,pad=0.16", fc="#FEF2F2", ec="#FECACA", lw=0.7), zorder=6)
+    ax2_r.annotate(
+        "100.8 ± 7.9 ms\n60.3 ms lower, 5.4× less SD",
+        xy=(1.96, 100.8),
+        xytext=(1.12, 74.0),
+        arrowprops=dict(arrowstyle="-|>,head_length=0.30,head_width=0.16", color=C_CRIMSON, lw=1.05, connectionstyle="arc3,rad=0.14"),
+        ha="center",
+        va="center",
+        fontsize=6.4,
+        fontweight="bold",
+        color=C_CRIMSON,
+        bbox=dict(boxstyle="round,pad=0.16", fc="#FEF2F2", ec="#FECACA", lw=0.7),
+        zorder=6,
+    )
 
     ax2.set_xticks(x2)
-    ax2.set_xticklabels(methods2, fontsize=7.4)
+    ax2.set_xticklabels(methods2, fontsize=7.3)
     ax2.set_ylabel("Blind 90s Pass Rate (%)")
     ax2.set_ylim(0, 118)
     ax2.set_title("(b) Margin-Aware Fix (Exp 2b, 2.33×)", loc="left", fontsize=9.2)
@@ -427,18 +437,18 @@ def make_fig_closing_tail_cliff() -> None:
     regimes = ["910C W5\n(+10% QPS)", "910C W6\n(+10% QPS)", "T4 W6\n(+16% QPS)"]
     def_ttft = [15079.9, 35935.8, 686.2]
     tpe_ttft = [986.9, 319.9, 27651.0]
-    rsi_ttft = [1105.7, 324.3, 782.5]  # 910C Full M8/M100; T4 W6 Margin-RSI (782.5 ms, 35.3x vs TPE; Ours v4 is 679.9 ms, 40.7x)
+    rsi_ttft = [1105.7, 324.3, 782.5]
 
     x3 = np.arange(len(regimes))
     w3 = 0.25
     ax3.bar(x3 - w3, def_ttft, width=w3, color=C_SLATE, edgecolor="white", lw=0.5, label="Default", zorder=3)
     ax3.bar(x3, tpe_ttft, width=w3, color=C_ORANGE, edgecolor="white", lw=0.5, label="Optuna TPE", zorder=3)
-    ax3.bar(x3 + w3, rsi_ttft, width=w3, color=C_BLUE, edgecolor="white", lw=0.5, label="RSI / Margin-RSI", zorder=3)
+    ax3.bar(x3 + w3, rsi_ttft, width=w3, color=C_BLUE, edgecolor="white", lw=0.5, label="RSI and Margin-RSI", zorder=3)
     ax3.set_yscale("log")
     ax3.set_ylim(100, 160000)
-    ax3.text(0.0, 22000, "13.6×\nvs Def.", ha="center", va="bottom", fontsize=7.3, fontweight="bold", color=C_NAVY)
-    ax3.text(1.0, 48000, "110.8×\nvs Def.", ha="center", va="bottom", fontsize=7.3, fontweight="bold", color=C_NAVY)
-    ax3.text(2.0, 38000, "35.3×\nvs TPE", ha="center", va="bottom", fontsize=7.3, fontweight="bold", color=C_NAVY)
+    ax3.text(0.0, 22000, "13.6×\nvs. Default", ha="center", va="bottom", fontsize=7.1, fontweight="bold", color=C_NAVY)
+    ax3.text(1.0, 48000, "110.8×\nvs. Default", ha="center", va="bottom", fontsize=7.1, fontweight="bold", color=C_NAVY)
+    ax3.text(2.0, 38000, "35.3×\nvs. TPE", ha="center", va="bottom", fontsize=7.1, fontweight="bold", color=C_NAVY)
     ax3.set_xticks(x3)
     ax3.set_xticklabels(regimes, fontsize=7.5)
     ax3.set_ylabel("Overload P95 TTFT (ms, log)")
@@ -465,12 +475,12 @@ def make_fig_app_t4_ladder() -> None:
     y = np.arange(len(methods))
     ax1.barh(y, feas, color=C_TEAL, edgecolor="white", lw=0.6, label="Feasible (SLO Met)")
     ax1.barh(y, viol, left=feas, color=C_AMBER, edgecolor="white", lw=0.6, label="SLO Violated")
-    ax1.barh(y, crash, left=feas + viol, color=C_CRIMSON, edgecolor="white", lw=0.6, label="Invalid / OOM / Timeout")
+    ax1.barh(y, crash, left=feas + viol, color=C_CRIMSON, edgecolor="white", lw=0.6, label="Invalid, OOM, or Timeout")
     for i in range(len(methods)):
         if feas[i] >= 12:
             ax1.text(feas[i] / 2, i, f"{feas[i]:.1f}%", ha="center", va="center", fontsize=7.8, fontweight="bold", color="white")
         elif feas[i] == 0:
-            ax1.text(2.5, i, "0.0% feas", ha="left", va="center", fontsize=7.6, fontweight="bold", color=INK)
+            ax1.text(2.0, i, "0%", ha="left", va="center", fontsize=7.8, fontweight="bold", color=INK)
         if crash[i] >= 25:
             ax1.text(feas[i] + viol[i] + crash[i] / 2, i, f"{crash[i]:.1f}% crash", ha="center", va="center", fontsize=7.6, fontweight="bold", color="white")
 
@@ -479,7 +489,7 @@ def make_fig_app_t4_ladder() -> None:
     ax1.set_xlim(0, 100)
     ax1.set_xlabel("Share of 36 Logical GPU Evaluations (%)")
     ax1.set_title("(a) Testbed B Unseen W6 Exploration Safety (Tesla T4)", loc="left", fontsize=9.6)
-    ax1.legend(loc="lower center", bbox_to_anchor=(0.5, -0.30), ncol=3, frameon=False, fontsize=7.6)
+    ax1.legend(loc="lower center", bbox_to_anchor=(0.5, -0.30), ncol=3, frameon=False, fontsize=7.5)
 
     # Panel (b): Testbed B monotonic white-box code evolution (Table 3 exact values)
     vers = ["v0", "v1", "v2", "v3", "v4"]
@@ -489,15 +499,15 @@ def make_fig_app_t4_ladder() -> None:
     w6_tau = [0.000, 0.416, 0.487, 0.485, 0.495]
     w6_rec = [0.000, 1.000, 1.000, 1.000, 1.000]
 
-    ax2.plot(x, train_tau, color=C_BLUE, marker="o", lw=2.0, label=r"Train Mean $\tau_b$ (W1–W4)")
-    ax2.plot(x, w5_tau, color=C_TEAL, marker="s", lw=1.6, linestyle="--", label=r"Unseen W5 $\tau_b$ (182 cfgs)")
-    ax2.plot(x, w6_tau, color=C_PURPLE, marker="^", lw=1.6, linestyle="-.", label=r"Unseen W6 $\tau_b$ (109 cfgs)")
-    ax2.plot(x, w6_rec, color=C_ORANGE, marker="D", lw=1.4, linestyle=":", label="W6 Crash Recall (0 FR)")
+    ax2.plot(x, train_tau, color=C_BLUE, marker="o", lw=2.0, label=r"Train Mean $\tau_b$ ($W_1$–$W_4$)")
+    ax2.plot(x, w5_tau, color=C_TEAL, marker="s", lw=1.6, linestyle="--", label=r"Unseen $W_5$ $\tau_b$ (182 configs)")
+    ax2.plot(x, w6_tau, color=C_PURPLE, marker="^", lw=1.6, linestyle="-.", label=r"Unseen $W_6$ $\tau_b$ (109 configs)")
+    ax2.plot(x, w6_rec, color=C_ORANGE, marker="D", lw=1.4, linestyle=":", label=r"$W_6$ Crash Recall (0 false rejects)")
     ax2.set_xticks(x)
-    ax2.set_xticklabels(vers, fontsize=8.6)
+    ax2.set_xticklabels([r"$v_0$", r"$v_1$", r"$v_2$", r"$v_3$", r"$v_4$"], fontsize=8.8)
     ax2.set_ylim(-0.04, 1.08)
-    ax2.set_xlabel("Frozen Ranker Generation (rank_and_filter.py)")
-    ax2.set_ylabel(r"Kendall's $\tau_b$ / Crash Recall")
+    ax2.set_xlabel("Frozen Python Ranker Generation")
+    ax2.set_ylabel(r"Kendall's $\tau_b$ or Crash Recall")
     ax2.set_title("(b) Testbed B Monotonic Code Evolution (387 Configs)", loc="left", fontsize=9.6)
     ax2.legend(loc="lower right", frameon=True, facecolor="white", edgecolor="#CBD5E1", fontsize=7.2)
 

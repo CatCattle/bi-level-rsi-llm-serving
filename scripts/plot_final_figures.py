@@ -153,7 +153,7 @@ def plot_fig1_confirmatory_w5_w6(w5: Dict[str, Any], w6: Dict[str, Any]) -> None
             edgecolor="white",
             linewidth=0.55,
             zorder=3,
-            label="Expected feasible throughput (0 on SLO miss)",
+            label="Expected feasible throughput (0 on miss)",
         )
         cond_x, cond_y = [], []
         for i, m in enumerate(methods):
@@ -414,7 +414,7 @@ def plot_fig3_offline_ranker_audit(
 
     tau_gain = ftau_v4[1] - ftau_v2[1]
     ax.annotate(
-        f"{_fmt_signed(tau_gain)} gain (v2→v4)",
+        f"{_fmt_signed(tau_gain)} gain (v2 to v4)",
         xy=(1.0, ftau_v4[1] + 0.19),
         xytext=(1.78, 0.81),
         arrowprops=dict(arrowstyle="-|>,head_length=0.35,head_width=0.18", color=C_ZERO4, lw=1.1, connectionstyle="arc3,rad=0.12"),
@@ -444,7 +444,7 @@ def plot_fig3_offline_ranker_audit(
         ax2.text(bar.get_x() + bar.get_width() / 2, h + 2.5, f"{h:.0f}%", ha="center", va="bottom", fontsize=7.45, color=INK)
 
     ax2.annotate(
-        "15/90 OK rejected\n(gmu > 0.905)",
+        "15/90 OK rejected\n(memory cap > 0.905)",
         xy=(3 + w, fpr[3] + 11.5),
         xytext=(3.06, 129.0),
         arrowprops=dict(arrowstyle="-|>,head_length=0.35,head_width=0.18", color=C_TPE, lw=1.05, connectionstyle="arc3,rad=-0.12"),
@@ -716,7 +716,7 @@ def plot_fig5_cross_model_and_hardware(
         y_off = 10 if (i % 2 == 0) else 34
         axes[0, 0].text(bar.get_x() + bar.get_width() / 2, v + y_off, f"{v:.1f}", ha="center", va="bottom", fontsize=7.3, color=INK)
     axes[0, 0].set_ylabel("Best Feasible Throughput (tok/s)")
-    axes[0, 0].set_title("(a) 7B → 14B Transfer (910C)", loc="left", fontsize=8.5)
+    axes[0, 0].set_title("(a) 7B to 14B Transfer (910C)", loc="left", fontsize=8.5)
     axes[0, 0].set_ylim(0, 435)
 
     c1 = axes[1, 0].bar(x14, cr14, width=0.62, color=cols14, edgecolor="white", linewidth=0.55)
@@ -762,7 +762,7 @@ def plot_fig5_cross_model_and_hardware(
     shared_50 = float(np.mean([tpa[1], tpa[2]]))
     axes[0, 1].text(1.5, shared_50 + 38, f"{shared_50:.1f}\n(1/2 SLO)", ha="center", va="bottom", fontsize=7.3, fontweight="bold", color=MUTED, linespacing=1.08)
     axes[0, 1].set_ylabel("Expected Throughput (tok/s)")
-    axes[0, 1].set_title("(b) 910C → A100 Transfer (W5)", loc="left", fontsize=8.5)
+    axes[0, 1].set_title("(b) 910C to A100 Transfer (W5)", loc="left", fontsize=8.5)
     axes[0, 1].set_ylim(0, 1280)
 
     c2 = axes[1, 1].bar(xa, cra, width=0.62, color=colsa, edgecolor="white", linewidth=0.55)

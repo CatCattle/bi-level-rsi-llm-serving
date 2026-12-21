@@ -35,11 +35,10 @@
   pdftitle={Bi-Level Recursive Self-Improvement for Low-Budget LLM Serving Auto-Tuning}
 }
 
-\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
-\setlength{\textfloatsep}{9pt plus 2pt minus 2pt}
-\setlength{\floatsep}{7pt plus 2pt minus 2pt}
-\setlength{\abovecaptionskip}{4pt}
-\setlength{\belowcaptionskip}{1pt}
+\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\floatsep}{5pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\belowcaptionskip}{0pt}
 \crefname{section}{Section}{Sections}
 \crefname{subsection}{Section}{Sections}
 \crefname{table}{Table}{Tables}
@@ -65,100 +64,102 @@
 
 % ======= Abstract =======
 \begin{abstract}
-Serving large language models efficiently requires jointly tuning coupled batching, memory, graph-capture, and speculative-decoding knobs under strict tail-latency constraints and tight evaluation budgets. Because restarting an engine and replaying synthetic timed traffic typically takes one to four minutes per valid trial, black-box optimizers such as Optuna TPE waste a large share of a 12-trial budget on illegal couplings and out-of-memory crashes, while static heuristics transfer poorly across shifting workloads or software-hardware stacks. We present \textbf{Bi-Level Recursive Self-Improvement}, or Bi-Level RSI, which decouples an immutable real-hardware evaluator from a self-evolving optimizer combining condition-scoped experience rules with deterministic, self-rewritten Python filtering and ranking code vetted by an offline replay gate. Across \textbf{1,438 real hardware runs} on two independent testbeds---Testbed~A spanning Huawei Ascend 910C (Qwen2.5-7B and 14B) and NVIDIA A100-40GB (7B) for 960 runs, and Testbed~B on NVIDIA Tesla T4 (3B) adding AST subprocess sandboxing, speculative decoding, and search-time margin regularization for 478 runs---Bi-Level RSI achieved 3/3 Dev search success on every held-out Ascend 7B workload while cutting queries by $52.4\%$ over rules alone, lifted zero-LLM Ascend decode throughput by $52.7$\,tok/s via code evolution, and achieved $100\%$ feasible zero-LLM exploration on Tesla T4 decode traffic where TPE suffered $86.1\%$ crashes. Matched-pair and controlled-overlap audits expose sensitivity reversals across both platform stacks and traffic regimes, while \textbf{Search-Time Margin-Aware RSI} in Testbed~B lifted blind 90-second compliance $2.33\times$ from $33.3\%$ to $77.8\%$ where post-hoc margin selection gained $0\%$.
+Tuning large language model serving engines requires balancing batching, memory, graph-capture, and speculative-decoding parameters under strict tail-latency limits. Because restarting an engine and replaying timed traffic takes one to four minutes per valid run, deployment budgets are small, often around 12 trials. Within that budget, black-box optimizers such as Optuna TPE spend a large share of trials on invalid settings and out-of-memory crashes, while static heuristics transfer poorly across workloads or hardware stacks. We present Bi-Level Recursive Self-Improvement (Bi-Level RSI), which separates an immutable hardware evaluator from an optimizer that evolves condition-scoped text rules alongside deterministic Python filtering and ranking code vetted by offline replay. Across 1,438 real hardware runs on two isolated testbeds, Testbed~A covers Huawei Ascend 910C (Qwen2.5-7B and 14B) and NVIDIA A100-40GB (7B) over 960 runs, while Testbed~B covers NVIDIA Tesla T4 (3B) over 478 runs and adds AST subprocess sandboxing, speculative decoding, and search-time latency-margin regularization. Bi-Level RSI achieved 3/3 development-search success on every held-out Ascend 7B workload, cut search queries by $52.4\%$ over rules alone, added $52.7$\,tok/s on Ascend decode traffic via zero-LLM code evolution, and reached $100\%$ feasible zero-LLM exploration on Tesla T4 decode traffic where TPE suffered $86.1\%$ crashes. Controlled comparisons expose sensitivity reversals across both platform stacks and prompt overlap, and Search-Time Margin-Aware RSI in Testbed~B raised blind 90-second compliance $2.33\times$ (from $33.3\%$ to $77.8\%$) where post-hoc margin selection gained $0\%$.
 \end{abstract}
 
 % ======= 1. Introduction =======
 \section{Introduction}
 
-Serving engines such as vLLM~\citep{kwon2023vllm}, Sarathi-Serve~\citep{agrawal2024sarathi}, and SGLang~\citep{zheng2024sglang} expose interdependent batching, KV-cache memory, graph-capture, and speculative-decoding knobs that jointly determine throughput and tail latency on time-to-first-token (TTFT) and time-per-output-token (TPOT). Because each valid evaluation restarts the server, loads weights, and replays synthetic timed traffic for typically one to four minutes, practical tuning operates under tight budgets such as $B = 12$ trials.
+Serving engines such as vLLM~\citep{kwon2023vllm}, Sarathi-Serve~\citep{agrawal2024sarathi}, and SGLang~\citep{zheng2024sglang} expose tightly coupled batching, KV-cache, prefix-caching, graph-capture, and speculative-decoding knobs that jointly govern output throughput and tail latency on time-to-first-token (TTFT) and time-per-output-token (TPOT). Because each valid trial restarts the server, loads weights, and replays timed traffic (one to four minutes in typical Phase-2 runs), operators face tight budgets such as $B = 12$ trials per workload.
 
-Four obstacles undermine existing auto-tuners under low budgets. First, black-box optimizers such as Tree-structured Parzen Estimators~\citep{bergstra2011tpe,akiba2019optuna} lack engine failure priors, spending $38.9\%$--$86.1\%$ of queries on invalid or out-of-memory crashes across our testbeds. Second, static heuristics and naive warm-starting risk negative transfer when knob sensitivities invert across accelerator-software stacks or traffic regimes. Third, purely verbal reflection~\citep{shinn2023reflexion,agrawal2026gepa} lacks deterministic crash-filtering semantics and adds search-time API cost. Fourth, throughput-only objectives grant zero reward for latency headroom once short development targets are barely met, yielding boundary-hugging winners that fail under longer or burstier traffic.
+Low budgets expose four failures in standard tuning pipelines. Black-box optimizers such as Tree-structured Parzen Estimators (TPE)~\citep{bergstra2011tpe,akiba2019optuna} ignore engine constraints and spent $38.9\%$ to $86.1\%$ of queries on invalid or out-of-memory crashes across our testbeds. Static heuristics break when parameter effects reverse across stacks or traffic mixtures. Purely verbal LLM reflection~\citep{shinn2023reflexion,agrawal2026gepa} lacks deterministic crash filters and adds API latency at every step. Finally, objectives that maximize throughput once short development bounds are barely met favor boundary-hugging settings that fail under longer or burstier traffic.
 
-We address these obstacles with \textbf{Bi-Level Recursive Self-Improvement}, treating pre-filtering and ranking as \emph{self-evolving executable Python code} paired with scoped experience rules. Across \textbf{1,438 real hardware runs} on two strictly isolated testbeds covering three accelerator stacks, we contribute:
-\begin{itemize}[leftmargin=1.2em, itemsep=0.5pt, topsep=1.0pt]
-  \item \textbf{Bi-Level RSI and Testbed-B Safety/Margin Extensions:} We decouple an immutable hardware evaluator from a 12-trial inner search loop and a replay-gated outer code-and-rule evolution loop; Testbed~B further introduces static AST subprocess isolation and \textbf{Search-Time Margin-Aware RSI} to preserve latency headroom during search.
-  \item \textbf{Complementary Code-Evolution Gains Across Both Testbeds:} Frozen self-rewritten Python rankers score full grids on CPU with zero search-time LLM calls, adding $+52.7$\,tok/s on Ascend decode traffic, achieving $100\%$ feasible zero-LLM exploration with $95\%$--$100\%$ crash recall and zero feasible false rejections on Tesla T4, and transferring zero-shot from 7B to 14B on Ascend with zero crashes.
-  \item \textbf{Platform-Stack and Traffic Sensitivity Reversals \& Tail-Latency Analysis:} Matched pairs across Ascend 910C and NVIDIA A100 expose a platform-stack sensitivity reversal between memory ceilings and eager execution, while a $3 \times 3$ T4 sweep maps speculative acceptance from $0.4\%$ to $71.3\%$ ($3.49\times$ TPOT speedup). Finally, a five-group T4 factorial control and exploratory Search-Time Margin-Aware RSI lift blind 90-second compliance $2.33\times$ ($33.3\% \to 77.8\%$, $100\%$ TPOT pass) where post-hoc selection gains $0\%$.
+In this work, we treat candidate filtering and ranking as self-evolving Python code paired with scoped experience rules across 1,438 real hardware runs on three accelerator stacks:
+\begin{itemize}[leftmargin=1.15em, itemsep=0.5pt, topsep=1pt]
+  \item \textbf{Bi-Level RSI and Testbed-B extensions.} We separate an immutable hardware evaluator from a 12-trial inner search loop and a replay-gated outer loop that updates scoped rules and rewrites its Python ranker. In Testbed~B, we add static AST subprocess isolation and Search-Time Margin-Aware RSI to retain latency headroom during search.
+  \item \textbf{Code-evolution gains across both testbeds.} Once frozen, evolved Python rankers score full configuration grids on CPU with zero search-time LLM calls. Upgrading the frozen ranker added $52.7$\,tok/s on unseen Ascend decode traffic, reached $100\%$ feasible zero-LLM exploration ($95\%$ to $100\%$ crash recall, zero feasible false rejections) on Tesla T4, and transferred zero-shot from 7B to 14B on Ascend with zero crashes.
+  \item \textbf{Sensitivity reversals and tail-latency analysis.} Matched pairs on Ascend 910C and NVIDIA A100 show opposite sensitivities to memory utilization caps and eager execution, while a controlled $3 \times 3$ T4 sweep moves draft acceptance from $0.4\%$ to $71.3\%$ and cuts TPOT by $3.49\times$. On blind 90-second T4 traces, a five-group factorial control and Search-Time Margin-Aware RSI raise joint SLO compliance $2.33\times$ ($33.3\%$ to $77.8\%$, $100\%$ TPOT compliance) where post-hoc selection gains $0\%$.
 \end{itemize}
 
 % ======= 2. Related Work =======
 \section{Related Work}
 
-\paragraph{LLM Serving Auto-Tuning.}
-PagedAttention~\citep{kwon2023vllm}, chunked prefill~\citep{agrawal2024sarathi}, disaggregation~\citep{zhong2024distserve}, RadixAttention~\citep{zheng2024sglang}, and prompt-lookup speculative decoding~\citep{leviathan2023speculative,saxena2023promptlookup} characterize nonlinear knob coupling under bimodal production traffic~\citep{xiang2026servegen}. General HPO~\citep{bergstra2011tpe,akiba2019optuna} and serving tuners including \texttt{vllm bench sweep}~\citep{vllm2025sweep}, \texttt{llm-tuna}~\citep{bathusha2026llmtuna}, SLO-Guard~\citep{lysenstoen2026sloguard}, and AutoTuneBench~\citep{chen2026autotunebench} target single-workload optimization. We complement them by evolving portable white-box rankers across workloads, auditing cross-stack inversions, and evaluating margin-aware search for blind tail-latency compliance.
+\paragraph{LLM serving auto-tuning.}
+Systems studies on PagedAttention~\citep{kwon2023vllm}, chunked prefill~\citep{agrawal2024sarathi}, prefill-decode disaggregation~\citep{zhong2024distserve}, RadixAttention~\citep{zheng2024sglang}, and prompt-lookup speculative decoding~\citep{leviathan2023speculative,saxena2023promptlookup} couple engine knobs to traffic patterns such as bimodal workloads~\citep{xiang2026servegen}. General optimizers such as Optuna TPE~\citep{bergstra2011tpe,akiba2019optuna} and serving tuners including vLLM bench sweep~\citep{vllm2025sweep}, llm-tuna~\citep{bathusha2026llmtuna}, SLO-Guard~\citep{lysenstoen2026sloguard}, and AutoTuneBench~\citep{chen2026autotunebench} optimize one workload at a time. We instead evolve portable white-box rankers across workloads, audit cross-stack sensitivity reversals across three accelerators, and test margin-aware search for blind tail-latency compliance.
 
-\paragraph{Reflective and Code-Level Self-Improvement.}
-Verbal reflection agents such as Reflexion~\citep{shinn2023reflexion} and GEPA~\citep{agrawal2026gepa} refine prompts without deterministic filtering, whereas FunSearch~\citep{romeraparedes2024funsearch}, STOP~\citep{zelikman2024stop}, AlphaEvolve~\citep{novikov2025alphaevolve}, and ForgeKernel~\citep{chen2026forgekernel} evolve executable code under automated evaluators. Bi-Level RSI pairs condition-scoped rules with replay-gated Python rankers and extends inner search with margin regularization in Testbed~B.
+\paragraph{Reflective and code-level self-improvement.}
+Verbal reflection methods such as Reflexion~\citep{shinn2023reflexion} and GEPA~\citep{agrawal2026gepa} revise natural-language prompts without deterministic crash filters, while FunSearch~\citep{romeraparedes2024funsearch}, STOP~\citep{zelikman2024stop}, AlphaEvolve~\citep{novikov2025alphaevolve}, and ForgeKernel~\citep{chen2026forgekernel} evolve code under fixed evaluators. Bi-Level RSI pairs condition-scoped rules with replay-gated Python rankers and adds latency-margin regularization in Testbed~B.
 
 % ======= 3. Method =======
 \section{Bi-Level Recursive Self-Improvement}
 
 \subsection{Problem Formulation, Architecture, and Replay Gate}
-Given a workload $W$ with observable profile $\phi(W)$ (arrival rate, burstiness, prompt/output percentiles, shared-prefix ratio, and $n$-gram overlap), tail-latency bounds $(T_{\mathrm{slo}}, D_{\mathrm{slo}})$, and budget $B = 12$, we seek $c^{\star} \in \mathcal{C}$ maximizing feasible output throughput $R(c)$ subject to $\mathrm{TTFT}_{95}(c) \le T_{\mathrm{slo}}$ and $\mathrm{TPOT}_{95}(c) \le D_{\mathrm{slo}}$. To guarantee $\text{Feasible} > \text{SLO-Violated} > \text{Crash/OOM}$, the immutable evaluator computes a hierarchical fitness $f(c, W)$ returning $R(c) > 0$ when feasible, negative violation penalties from $\delta_T = \max(0, \mathrm{TTFT}_{95}/T_{\mathrm{slo}} - 1)$ and $\delta_D = \max(0, \mathrm{TPOT}_{95}/D_{\mathrm{slo}} - 1)$ when running but infeasible, and strictly lower floor penalties on invalid, timeout, or OOM failures (exact per-testbed formulas in Appendix~A).
+Consider a serving workload $W$ with observable traffic profile $\phi(W)$ (arrival rate, burstiness, prompt and output token percentiles, shared-prefix ratio, and $n$-gram overlap), tail-latency limits $(T_{\mathrm{slo}}, D_{\mathrm{slo}})$, and a budget of $B = 12$ trials. We seek a configuration $c^{\star} \in \mathcal{C}$ that maximizes feasible output throughput $R(c)$ while keeping $\mathrm{TTFT}_{95}(c) \le T_{\mathrm{slo}}$ and $\mathrm{TPOT}_{95}(c) \le D_{\mathrm{slo}}$. To keep feasible runs strictly above SLO violations and violations strictly above crashes, the immutable evaluator computes a hierarchical score $f(c, W)$: it returns $R(c) > 0$ when both bounds hold, applies negative penalties built from $\delta_T = \max(0, \mathrm{TTFT}_{95}/T_{\mathrm{slo}} - 1)$ and $\delta_D = \max(0, \mathrm{TPOT}_{95}/D_{\mathrm{slo}} - 1)$ when a run finishes but misses latency bounds, and assigns lower floor penalties to invalid configurations, timeouts, and out-of-memory failures (exact per-testbed equations appear in Appendix~A).
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.90\linewidth]{figures/fig0_unified_pipeline.pdf}
-  \caption{Unified Bi-Level RSI architecture decoupling an immutable real-hardware evaluator from an inner low-budget search loop and a replay-gated outer code-and-rule evolution loop. Static AST subprocess isolation and search-time margin feedback are implemented and evaluated specifically in Testbed~B.}
+  \includegraphics[width=0.84\linewidth]{figures/fig0_unified_pipeline.pdf}
+  \caption{Unified Bi-Level RSI architecture separating an immutable real-hardware evaluator from a low-budget inner search loop and a replay-gated outer evolution loop. Static AST subprocess isolation and search-time margin feedback are implemented and evaluated specifically in Testbed~B.}
   \label{fig:pipeline}
 \end{figure}
 
-As illustrated in \cref{fig:pipeline}, Bi-Level RSI separates an off-limits hardware evaluator from two mutable loops:
-\begin{itemize}[leftmargin=1.2em, itemsep=0.5pt, topsep=1.0pt]
-  \item \textbf{Inner Loop ($B = 12$):} Hybrid Bi-Level RSI assembles $M$ unseen candidates per step from a KB-conditioned LLM (with bounded random top-up when $M > 8$), whereas \textbf{ZeroLLM} scores the entire discrete grid on CPU once per run (median $16.6$--$17.4$\,ms for $5{,}760$ configs in Testbed~A) with zero search-time LLM calls. The frozen module \texttt{rank\_and\_filter\_v\{k\}.py} filters predicted crashes and ranks survivors; only the top candidate executes on hardware, with full telemetry cached.
-  \item \textbf{Outer Loop \& Replay Gate ($W_1 \to W_4$):} After training workload $W_k$, procedural failure attribution extracts crashes, top feasible configs, and largest ranking inversions. A DeepSeek Meta-LLM updates condition-scoped JSON rules $\mathcal{K}_{k-1} \to \mathcal{K}_k$ and rewrites \texttt{rank\_and\_filter\_v\{k\}.py}, barring workload-ID branching. Rewrites allow up to 3 total attempts (initial plus 2 repairs) and promote only if offline replay stays within tight regression tolerances ($\le 0.01$ drop in recall and $\tau_b$ in Testbed~A; non-regressing recall, $\le 0.02$ mean $\tau_b$ drop, and zero historical Top-3 false rejections in Testbed~B). Testbed~B additionally enforces static AST whitelisting inside an isolated \texttt{python -I} subprocess ($2.5$\,s timeout) and smooth sigmoid regime routing, whereas Testbed~A executes rankers in-process via \texttt{importlib}.
+As shown in \cref{fig:pipeline}, the immutable evaluator stays off-limits to the agent while two nested loops handle search and evolution:
+\begin{itemize}[leftmargin=1.15em, itemsep=0.5pt, topsep=1pt]
+  \item \textbf{Inner loop ($B = 12$).} At each step, hybrid Bi-Level RSI builds a pool of $M$ unseen configurations from rule-guided LLM proposals, topping up with bounded random samples when $M > 8$. Alternatively, ZeroLLM scores the full discrete grid on CPU once per run (median $16.6$ to $17.4$\,ms across $5{,}760$ configurations in Testbed~A) with zero search-time LLM calls. The frozen Python ranker filters predicted crashes and ranks remaining candidates; only the top configuration runs on hardware, and its telemetry is cached.
+  \item \textbf{Outer loop and replay gate ($W_1$ through $W_4$).} After each training workload $W_k$, procedural attribution collects crashes, top feasible configurations, and the largest ranking inversions. A DeepSeek Meta-LLM then updates the scoped JSON rule base ($\mathcal{K}_{k-1}$ to $\mathcal{K}_k$) and rewrites the version-$k$ Python ranker without branching on workload names (up to three attempts: initial draft plus two repairs). Promotion requires offline replay within tight bounds (at most $0.01$ drop in crash recall and Kendall's $\tau_b$ in Testbed~A; non-regressing recall, at most $0.02$ mean $\tau_b$ drop, and zero historical Top-3 false rejections in Testbed~B). Testbed~B adds static AST whitelisting in an isolated subprocess ($2.5$\,s timeout) and continuous sigmoid regime routing, whereas Testbed~A loads rankers in-process.
 \end{itemize}
 
 \subsection{Search-Time Margin-Aware RSI (Testbed B)}
-Standard throughput objectives rank a $1\%$-headroom feasible point above a safer $25\%$-headroom point, producing boundary-hugging winners. Define normalized margins $M_T(c) = 1 - \mathrm{TTFT}_{95}(c)/T_{\mathrm{slo}}$, $M_D(c) = 1 - \mathrm{TPOT}_{95}(c)/D_{\mathrm{slo}}$, and $M(c) = \min(M_T(c), M_D(c))$. Leaving the immutable evaluator unmodified, \textbf{Search-Time Margin-Aware RSI} (evaluated in Testbed~B) scores feasible trials during inner search via a continuous, piecewise-linear margin penalty:
+A pure throughput objective ranks a feasible configuration with $1\%$ latency headroom ahead of a safer one with $25\%$ headroom, encouraging boundary-hugging choices. Define normalized latency margins $M_T(c) = 1 - \mathrm{TTFT}_{95}(c)/T_{\mathrm{slo}}$, $M_D(c) = 1 - \mathrm{TPOT}_{95}(c)/D_{\mathrm{slo}}$, and $M(c) = \min(M_T(c), M_D(c))$. Without modifying the immutable evaluator, Search-Time Margin-Aware RSI (evaluated in Testbed~B) scores feasible trials during search using a continuous, piecewise-linear margin penalty:
 \begin{equation}
   U_{\mathrm{margin}}(c) = R(c)\cdot\max\Bigl(0.05,\; 1 - \alpha\max\bigl(0, m_0 - M(c)\bigr) - \alpha_T\max\bigl(0, m_T - M_T(c)\bigr)\Bigr),
   \label{eq:umargin}
 \end{equation}
-with $m_0 = 0.20$, $\alpha = 1.5$, $\alpha_T = 0.5$ ($m_T = 0.22$ on $W_5$, $0.20$ on $W_6$), feeding $(M_T, M_D, M, U_{\mathrm{margin}})$ back at every query so the proposer can pivot out of high-variance regimes during search.
+with $m_0 = 0.20$, $\alpha = 1.5$, and $\alpha_T = 0.5$ ($m_T = 0.22$ on $W_5$ and $0.20$ on $W_6$). Returning $(M_T, M_D, M, U_{\mathrm{margin}})$ after every trial lets the proposer leave high-variance operating regions while search is still underway.
 
 % ======= 4. Experimental Setup =======
 \section{Dual-Testbed Experimental Setup}
 
-To evaluate both cross-platform generalization and controlled analysis of failure mechanisms without confounding heterogeneous stacks, we combine \textbf{1,438 real hardware runs} across two strictly isolated testbeds (\cref{tab:testbeds}). All baselines and ablations are evaluated strictly within each testbed; we never compare raw throughput across testbeds.
+We combine 1,438 real hardware runs across two isolated testbeds (\cref{tab:testbeds}) to test cross-platform transfer and controlled failure diagnosis without mixing stacks; all baselines and ablations stay strictly within their own testbed, and we never compare raw throughput across testbeds.
 
 \begin{table}[t]
   \centering
-  \caption{Summary of the two independent real-hardware testbeds totaling \textbf{1,438 runs} ($960$ in Testbed~A excluding 7 Phase-1 sealed records, plus $478$ in Testbed~B). All comparisons are strictly within each testbed; full protocols appear in Appendix~A.}
+  \caption{Summary of the two independent real-hardware testbeds totaling 1,438 runs (960 in Testbed~A, excluding 7 archived Phase-1 sealed checks, plus 478 in Testbed~B). All comparisons stay strictly within each testbed; full specifications appear in Appendix~A.}
   \label{tab:testbeds}
   \scriptsize
+  \renewcommand{\arraystretch}{0.95}
   \setlength{\tabcolsep}{3.5pt}
   \begin{tabular}{>{\raggedright\arraybackslash}p{2.05cm}>{\raggedright\arraybackslash}p{5.55cm}>{\raggedright\arraybackslash}p{5.55cm}}
     \toprule
     \rowcolor{headtint}
-    Dimension & \textbf{Testbed A: Cross-Stack \& Scale} (960 runs) & \textbf{Testbed B: Speculative \& Margin Loop} (478 runs) \\
+    Dimension & \textbf{Testbed A: Cross-Stack and Scale} (960 runs) & \textbf{Testbed B: Speculative and Margin Loop} (478 runs) \\
     \midrule
-    Stacks \& Timing & Ascend 910C (64\,GB, vLLM~0.30.0) Qwen2.5-7B \& 14B; NVIDIA A100-40GB (vLLM~0.35.0) 7B. Valid Phase-2: 73--231\,s (Phase-1 up to 340.5\,s; failed down to 14.0\,s). & NVIDIA Tesla T4 (15\,GB, vLLM~0.35.0, eager) Qwen2.5-3B FP16; strict 2-vCPU ($W_1$--$W_5$, 338 runs) vs.\ 8-vCPU ($W_6$, 140 runs) quarantine; 104--183\,s/valid run. \\
-    Search Space & 7 knobs ($|\mathcal{C}|=5{,}760$): batch, seqs, \texttt{gmu} $\in [0.75, 0.96]$, block $\{16..128\}$, prefix, chunked, \textbf{\texttt{enforce\_eager}}. & 7 knobs ($|\mathcal{C}|=5{,}184$): batch, seqs, \texttt{gmu} $\in [0.42, 0.95]$, block $\{16, 32\}$, prefix, chunked, \textbf{\texttt{speculative\_config}}. \\
-    Protocol \& Scope & $W_1$--$W_4$ evolution on 910C 7B (promoted $v_2, v_4$); 3-seed $W_5$/$W_6$, 2-seed 14B \& A100 (6 A100 calibration probes total), $+10\%$ overload; in-process \texttt{importlib}. & $W_1$--$W_4$ incl.\ code-edit $W_4$ (all $v_1$--$v_4$ promoted); 3-seed $W_5$/$W_6$, AST + \texttt{python -I} sandbox, sigmoid routing, $3\times 3$ spec sweep, 5-group factorial, blind 90\,s \textbf{Margin-RSI}. \\
+    Stacks and timing & Ascend 910C (64\,GB, vLLM~0.30.0) Qwen2.5-7B and 14B; NVIDIA A100-40GB (vLLM~0.35.0) 7B. Valid Phase-2 runs: 73--231\,s (Phase-1 up to 340.5\,s; failed down to 14.0\,s). & NVIDIA Tesla T4 (15\,GB, vLLM~0.35.0, eager mode) Qwen2.5-3B FP16; strict 2-vCPU ($W_1$--$W_5$, 338 runs) vs.\ 8-vCPU ($W_6$, 140 runs) VM quarantine; 104--183\,s per valid run. \\
+    Search space & 7 knobs ($|\mathcal{C}|=5{,}760$): batched tokens, max sequences, memory cap in $[0.75, 0.96]$, block size 16 to 128, prefix caching, chunked prefill, and eager mode. & 7 knobs ($|\mathcal{C}|=5{,}184$): batched tokens, max sequences, memory cap in $[0.42, 0.95]$, block size 16 or 32, prefix caching, chunked prefill, and speculative decoding. \\
+    Protocol and scope & Evolution across $W_1$--$W_4$ on 910C 7B (promoted $v_2, v_4$); 3-seed $W_5$ and $W_6$, 2-seed 14B and A100 (6 A100 calibration probes total), $+10\%$ overload; in-process loading. & Evolution across $W_1$--$W_4$ including code-edit $W_4$ (all $v_1$--$v_4$ promoted); 3-seed $W_5$ and $W_6$, AST subprocess sandbox, sigmoid routing, $3\times 3$ sweep, factorial control, blind 90\,s Margin-RSI. \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-On primary $W_5$/$W_6$ suites ($B = 12$, 3 seeds $= 36$ logical queries; Default uses 1 trial; Testbed~A 14B and A100 transfers use 2 seeds, with 3 preliminary calibration probes per A100 workload outside $B = 12$), we compare \textbf{Default}, \textbf{Random}, \textbf{Static-2} (Testbed~A), official \textbf{Optuna TPE}, \textbf{TPE + Guard} (static v1 guard in A; $v_4$ binary \texttt{keep} guard in B), text-only \textbf{Exp-Only} ($\mathcal{K}_4, v_0$), pure-code \textbf{ZeroLLM $v_2$/$v_4$}, full \textbf{Bi-Level RSI} (showing both Full M8 and Full M100 in A), and \textbf{Margin-Aware RSI} (B). We report SLO pass rate, \textbf{Expected} feasible throughput (zero on miss), queries to first feasibility (First Q / ETFF), crashes or feasible share, and offline code metrics ($\tau_b$, $\tau_{\mathrm{feas}}$, crash recall, and explicitly distinguished OK vs.\ feasible false rejections).
+On the primary $W_5$ and $W_6$ suites ($B = 12$, 3 seeds, giving 36 logical queries per tuned method; Default uses 1 trial; Testbed~A 14B and A100 transfers use 2 seeds, with 3 preliminary calibration probes per A100 workload outside $B = 12$), we compare fixed Default, Random, Static-2 (two safety rules in Testbed~A), official Optuna TPE, TPE + Guard (a static compatibility guard in A; the $v_4$ binary keep filter in B), text-only Exp-Only ($\mathcal{K}_4$ with $v_0$), pure-code ZeroLLM ($v_2$ and $v_4$), full Bi-Level RSI (reporting both Full M8 and Full M100 in A), and Margin-Aware RSI (in B). We track SLO pass rate, expected feasible throughput (counted as zero when SLOs are missed), queries to first feasibility (First Q or ETFF), crash counts or feasible share, and offline code-audit metrics ($\tau_b$, $\tau_{\mathrm{feas}}$, crash recall, and operationally valid versus SLO-feasible false rejections).
 
 % ======= 5. Results and Analysis =======
 \section{Results and Analysis}
 
-\subsection{Low-Budget Reliability and Code-Evolution Gains Across Both Testbeds}
+\subsection{Low-Budget Reliability and Code-Evolution Gains}
 
 \begin{table}[t]
   \centering
-  \caption{Headline low-budget results ($B = 12$, 3 seeds) on unseen Mixed ($W_5$) and Decode-Heavy ($W_6$) workloads across both testbeds. Comparisons are strictly within each panel. Exp.: Expected feasible throughput (tok/s, zero on miss); First Q / ETFF: mean queries to first feasible config (passing seeds in A; all seeds with failed $= 13$ in B); Cr.: mean crashes per 12 queries; Feas\%: feasible share of 36 trials. Shaded rows highlight our methods.}
+  \caption{Low-budget results ($B = 12$, 3 seeds) on unseen Mixed ($W_5$) and Decode-Heavy ($W_6$) workloads across both testbeds. Comparisons stay strictly within each panel. Exp.\ Tput: expected feasible throughput (tok/s, zero on miss); First Q / ETFF: mean queries to first feasible configuration (passing seeds in Panel~A; all seeds with failed $= 13$ in Panel~B); Cr.: mean crashes per 12 queries; Feas\%: feasible share of 36 trials. Shaded rows highlight our methods.}
   \label{tab:main_unified}
   \scriptsize
+  \renewcommand{\arraystretch}{0.95}
   \setlength{\tabcolsep}{2.9pt}
   \begin{tabular}{lcccccccc}
     \toprule
     & \multicolumn{4}{c}{\textbf{Unseen Mixed ($W_5$)}} & \multicolumn{4}{c}{\textbf{Unseen Decode-Heavy ($W_6$)}} \\
     \cmidrule(lr){2-5} \cmidrule(lr){6-9}
-    \multicolumn{9}{l}{\textit{\textbf{Panel A: Testbed A --- Huawei Ascend 910C (Qwen2.5-7B; SLO 1200/152\,ms \& 600/96\,ms)}}} \\
+    \multicolumn{9}{l}{\textit{\textbf{Panel A: Testbed A, Huawei Ascend 910C (Qwen2.5-7B; SLO 1200/152\,ms and 600/96\,ms)}}} \\
     \midrule
     Method & Pass $\uparrow$ & Exp.\ Tput $\uparrow$ & First Q $\downarrow$ & Cr.\ $\downarrow$ & Pass $\uparrow$ & Exp.\ Tput $\uparrow$ & First Q $\downarrow$ & Cr.\ $\downarrow$ \\
     \midrule
@@ -175,13 +176,13 @@ On primary $W_5$/$W_6$ suites ($B = 12$, 3 seeds $= 36$ logical queries; Default
     \rowcolor{rsitint}
     Bi-Level RSI (Full M100) & \textbf{3/3} & 675.5 & 6.00 & \textbf{0.00} & \textbf{3/3} & \textbf{911.0} & \textbf{1.00} & 0.33 \\
     \midrule
-    \multicolumn{9}{l}{\textit{\textbf{Panel B: Testbed B --- NVIDIA Tesla T4 (Qwen2.5-3B; SLO 1120/122\,ms \& 600/96\,ms)}}} \\
+    \multicolumn{9}{l}{\textit{\textbf{Panel B: Testbed B, NVIDIA Tesla T4 (Qwen2.5-3B; SLO 1120/122\,ms and 600/96\,ms)}}} \\
     \midrule
     Method & Pass $\uparrow$ & Exp.\ Tput $\uparrow$ & ETFF $\downarrow$ & Feas\% / Cr. & Pass $\uparrow$ & Exp.\ Tput $\uparrow$ & ETFF $\downarrow$ & Feas\% / Cr. \\
     \midrule
     Default (1 trial) & 1/1 & 177.40 & 1.00 & 100\% / 0.0 & 1/1 & 489.59 & 1.00 & 100\% / 0.0 \\
     Optuna TPE & \textbf{3/3} & 183.26 & 3.00 & 19.4\% / 5.7 & 0/3 & 0.00 & 13.00 & 0.0\% / 10.3 \\
-    TPE + Guard ($v_4$ \texttt{keep}) & \textbf{3/3} & 185.84 & 4.33 & 36.1\% / 0.3 & 2/3 & 325.77 & 6.33 & 13.9\% / 5.0 \\
+    TPE + Guard ($v_4$ keep) & \textbf{3/3} & 185.84 & 4.33 & 36.1\% / 0.3 & 2/3 & 325.77 & 6.33 & 13.9\% / 5.0 \\
     Exp-Only ($\mathcal{K}_4, v_0$) & \textbf{3/3} & 189.03 & \textbf{1.00} & 91.7\% / \textbf{0.0} & --- & --- & --- & --- \\
     ZeroLLM $v_2$ (0 LLM) & \textbf{3/3} & \textbf{189.97} & \textbf{1.00} & 66.7\% / \textbf{0.0} & \textbf{3/3} & 488.34 & \textbf{1.00} & \textbf{100\%} / \textbf{0.0} \\
     \rowcolor{rsitint}
@@ -194,54 +195,54 @@ On primary $W_5$/$W_6$ suites ($B = 12$, 3 seeds $= 36$ logical queries; Default
   \end{tabular}
 
   \vspace{1.5pt}
-  {\scriptsize $^\dagger$Offline counterfactual replay composing ZeroLLM $v_4$ with static v1 guard achieves $0.00$ crashes at $904.4$\,tok/s (not run as a separate arm). $^\ddagger$Margin-Aware $W_5$ peak explored Dev throughput; $U_{\mathrm{margin}}$-selected finalists achieve $177.67$\,tok/s ($-6.2\%$ Dev vs.\ Ours $v_4$, $+23.0\%$ vs.\ $+6.6\%$ min margin).}
+  {\scriptsize $^\dagger$Offline counterfactual replay composing ZeroLLM $v_4$ with the static v1 guard achieves $0.00$ crashes at $904.4$\,tok/s (not run as a separate arm). $^\ddagger$Margin-Aware $W_5$ peak explored Dev throughput; $U_{\mathrm{margin}}$-selected finalists reach $177.67$\,tok/s ($6.2\%$ lower Dev throughput than Ours $v_4$, with $+23.0\%$ vs.\ $+6.6\%$ min margin).}
 \end{table}
 
-\cref{tab:main_unified} summarizes Dev search performance across both testbeds (covering three accelerator stacks):
-\begin{itemize}[leftmargin=1.2em, itemsep=0.5pt, topsep=1.0pt]
-  \item \textbf{Low-Budget Reliability Over Black-Box HPO:} On Ascend 910C, every RSI variant achieved \textbf{3/3} Dev pass on both unseen workloads versus $1/3$ and $2/3$ for Optuna TPE and TPE+Guard ($2.67$--$5.33$ crashes/run); Full M8 cut $W_5$ queries by \textbf{$52.4\%$} over text-only Exp-Only ($3.33$ vs.\ $7.00$). On Tesla T4, outer evolution promoted all four generations ($v_0 \to v_4$) and cut training crashes $10.5\times$ ($2/48$ vs.\ $21/48$); on unseen decode $W_6$, Optuna TPE failed completely (\textbf{0/36 feasible, $86.1\%$ crashes}) and TPE+Guard passed $2/3$ seeds ($13.9\%$ feasible), whereas \textbf{ZeroLLM $v_4$ achieved 36/36 ($100\%$) feasible exploration with zero crashes and zero LLM calls} (Appendix~\cref{fig:app_t4_ladder}).
-  \item \textbf{Complementary Code-Evolution Payoffs ($v_2 \to v_4$):} Code evolution yielded distinct gains by regime rather than uniform throughput increases (and was not ablated on A100). On Ascend $W_6$, upgrading frozen $v_2 \to v_4$ lifted ZeroLLM throughput by \textbf{$+52.7$\,tok/s} ($851.7 \to 904.4$\,tok/s), raised $\tau_{\mathrm{feas}}$ by $+0.741$ ($-0.519 \to +0.222$), and cut fixed-KB queries by $64.3\%$ ($4.67 \to 1.67$). On T4 $W_5$, $v_2 \to v_4$ eliminated all $12/36$ speculative SLO misses ($66.7\% \to 100\%$ feasible) at a $-3.53$\,tok/s static-ranking drop ($189.97 \to 186.44$), while live LLM feedback (Ours $v_4$) recovered $189.48 \pm 0.24$\,tok/s versus TPE's $183.26 \pm 8.48$\,tok/s ($n=3$). On T4 $W_6$, $v_2$ and $v_4$ tied at $488.34$\,tok/s with $100\%$ safety.
-  \item \textbf{Safety Filtering vs.\ Fine-Grained Ranking in Offline Audits:} On T4, training mean $\tau_b$ climbed monotonically ($0.000 \to 0.559$) and unseen $W_5$/$W_6$ reached $\tau_b = 0.514/0.495$ with \textbf{$95.0\%$--$100\%$ crash recall and $0$ feasible false rejections}. On Ascend, $v_4$ reached $\tau_b = 0.577$ with $82.1\%$ crash recall ($71.9\%$ precision, $7.9\%$ OK false-reject) on $W_5$, but dropped to $42.9\%$ recall ($10.5\%$ OK false-reject) on $W_6$. Across both testbeds, ranking strictly within narrow feasible plateaus remained weak ($\tau_{\mathrm{feas}} = -0.702$ on Ascend $W_5$; $-0.022$ and $-0.231$ on T4), motivating live inner feedback.
-\end{itemize}
+\cref{tab:main_unified} compares development-time search across both testbeds. On Ascend 910C, every RSI variant passed 3/3 runs on both unseen workloads, while Optuna TPE and TPE + Guard passed 1/3 on $W_5$ and 2/3 on $W_6$ with $2.67$ to $5.33$ crashes per run. Full M8 also cut $W_5$ queries by $52.4\%$ compared with text-only Exp-Only ($3.33$ versus $7.00$ queries). On Tesla T4, outer evolution promoted all four ranker generations from $v_0$ to $v_4$ and reduced training crashes $10.5\times$ ($2/48$ versus $21/48$). On unseen decode $W_6$, Optuna TPE failed on all 36 trials ($86.1\%$ crashes) and TPE + Guard passed 2/3 seeds ($13.9\%$ feasible), whereas ZeroLLM $v_4$ reached 36/36 feasible evaluations with zero crashes and zero LLM calls (Appendix~\cref{fig:app_t4_ladder}).
 
-\subsection{Platform-Stack and Traffic Sensitivity Reversals \& Cross-Scale Transfer}
+Upgrading frozen code from $v_2$ to $v_4$ helped in different ways depending on the workload (and was not ablated on A100). On Ascend $W_6$, replacing $v_2$ with $v_4$ raised ZeroLLM throughput by $52.7$\,tok/s (from $851.7$ to $904.4$\,tok/s), improved feasible-subset correlation $\tau_{\mathrm{feas}}$ by $+0.741$ (from $-0.519$ to $+0.222$), and cut fixed-KB queries by $64.3\%$ (from $4.67$ to $1.67$). On T4 $W_5$, moving from $v_2$ to $v_4$ removed all $12/36$ speculative SLO misses (rising from $66.7\%$ to $100\%$ feasible), though static ranking dropped $3.53$\,tok/s (from $189.97$ to $186.44$\,tok/s); live LLM feedback in Ours $v_4$ recovered $189.48 \pm 0.24$\,tok/s compared with TPE at $183.26 \pm 8.48$\,tok/s ($n = 3$). On T4 $W_6$, $v_2$ and $v_4$ tied at $488.34$\,tok/s with $100\%$ safety.
+
+Offline white-box audits separate safety filtering from fine ranking. On T4, mean training $\tau_b$ rose monotonically ($0.000$ to $0.559$), and unseen $W_5$ and $W_6$ reached $\tau_b = 0.514$ and $0.495$ with $95.0\%$ to $100\%$ crash recall and zero feasible false rejections. On Ascend, $v_4$ reached $\tau_b = 0.577$ and $82.1\%$ crash recall ($71.9\%$ precision, $7.9\%$ OK false rejection) on $W_5$, but fell to $42.9\%$ recall ($10.5\%$ OK false rejection) on $W_6$. Ranking inside narrow feasible bands stayed weak ($\tau_{\mathrm{feas}} = -0.702$ on Ascend $W_5$; $-0.022$ and $-0.231$ on T4 $W_5$ and $W_6$), explaining why live feedback still helps.
+
+\subsection{Platform-Stack and Traffic Sensitivity Reversals and Cross-Scale Transfer}
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.91\linewidth]{figures/fig_dual_polarity_inversion.pdf}
-  \caption{Dual-axis sensitivity reversal: (a) \textbf{Platform-stack reversal} on 64 jointly OK $W_5$ configs across Ascend 910C (vLLM~0.30.0) and A100 (vLLM~0.35.0), yielding $n=8/4/9$ matched pairs (median $\Delta$ P95 TPOT, IQR/2 bars); (b) \textbf{Traffic reversal} on Tesla T4 ($3\times 3$ speculative sweep, showing P95 TPOT, Prometheus acceptance, and speedup vs.\ \texttt{off}).}
+  \includegraphics[width=0.84\linewidth]{figures/fig_dual_polarity_inversion.pdf}
+  \caption{Opposite parameter sensitivities across hardware stacks and traffic overlap: (a) matched single-knob pairs within 64 jointly valid $W_5$ configurations on Ascend 910C (vLLM~0.30.0) and A100 (vLLM~0.35.0), giving 8, 4, and 9 pairs (median P95 TPOT change, IQR/2 bars); (b) controlled $3\times 3$ speculative sweep on Tesla T4 at a fixed trace, showing P95 TPOT, draft acceptance, and speedup over disabled speculation.}
   \label{fig:dual_polarity}
 \end{figure}
 
-\cref{fig:dual_polarity} documents opposite knob sensitivities along two orthogonal axes:
-\begin{itemize}[leftmargin=1.2em, itemsep=0.5pt, topsep=1.0pt]
-  \item \textbf{Platform-Stack Reversal (Testbed A --- 910C vs.\ A100):} Within 64 jointly OK $W_5$ configs ($n=8/4/9$ single-knob pairs; hardware and vLLM~0.30.0/0.35.0 co-vary), raising \texttt{gmu} slowed Ascend $+9.8/+19.3$\,ms TPOT (corroborated across three Ascend 7B datasets where \texttt{gmu=0.75} beat $0.82/0.88$ on \textbf{105/105} pairs: 51 historical, 25 $W_5$, 29 $W_6$), while $\texttt{gmu} \ge 0.93$ caused $56.2\%$--$84.6\%$ graph OOMs. On A100, raising \texttt{gmu} shifted TPOT by $0.0/-0.1$\,ms with \textbf{0/13} graph OOMs (median CUDA Graph $0.46$\,GiB), whereas eager execution added $+27.7$\,ms and failed \textbf{35/35 ($100\%$)} trials. Applying Ascend's $\texttt{gmu}>0.905$ rule to A100 rejected $15/90$ ($16.7\%$) operationally OK configs ($5$ SLO-feasible), though Full M8 still passed Query~1 ($0.00$ vs.\ $3.0$ crashes for TPE).
-  \item \textbf{Cross-Model Transfer Within a Stack (Testbed A --- 7B $\to$ 14B):} Deploying frozen 7B $v_4$ ZeroLLM zero-shot on Ascend Qwen2.5-14B ($W_5$-14B, 2 seeds) passed on Query~1 at \textbf{$344.87$\,tok/s with $0.00$ crashes}, matching TPE ($345.21$\,tok/s, $4.00$ crashes) over Default ($313.51$\,tok/s). One-step adaptation on the 12-record $W_4$-14B trajectory (2 crashes) promoted $v_5$, lifting trajectory $\tau_b$ ($+0.064 \to +0.754$) and crash recall ($0\% \to 100\%$); on the 34-record held-out $W_5$-14B pool (0 crashes), $v_4$ and $v_5$ tied at $\tau_b = +0.097$.
-  \item \textbf{Cross-Traffic Speculative Reversal (Testbed B --- T4 $3 \times 3$ Surface):} Holding timestamps, lengths, and scheduling fixed while sweeping prompt-copy overlap shows exact Prometheus draft acceptance surging from \textbf{$0.4\%$} ($0\%$ copy; $+24.5$--$32.9$\,ms TTFT overhead) through near-neutral performance at $45\%$ copy ($13.9\%$--$18.6\%$ accept) to \textbf{$71.3\%$} ($100\%$ refactor), cutting P95 TPOT \textbf{$3.49\times$} ($67.7 \to 19.4$\,ms) and lifting throughput $+25.2\%$ ($108.4 \to 135.7$\,tok/s).
-\end{itemize}
+\cref{fig:dual_polarity} shows why fixed tuning rules break when either the accelerator stack or the traffic pattern changes. Within the 64 jointly valid shared $W_5$ configurations (giving 8 pairs for raising the memory cap from $0.75$ to $0.82$, 4 pairs from $0.75$ to $0.88$, and 9 pairs for switching from graph to eager mode; hardware and vLLM versions 0.30.0 and 0.35.0 co-vary), raising the memory cap slowed Ascend by $+9.8$\,ms and $+19.3$\,ms in median TPOT. Across three Ascend 7B datasets, a memory cap of $0.75$ outperformed $0.82$ and $0.88$ on 105 of 105 matched pairs (51 historical, 25 on $W_5$, and 29 on $W_6$), while caps at or above $0.93$ triggered $56.2\%$ to $84.6\%$ graph-mode OOM crashes. On A100, raising the memory cap changed TPOT by only $0.0$\,ms and $-0.1$\,ms with 0/13 graph OOMs (median CUDA Graph footprint $0.46$\,GiB). Eager execution showed the opposite pattern: it added $+27.7$\,ms on A100 and failed all 35 trials. Applying Ascend's strict memory-cap rule (above $0.905$) directly to A100 rejected 15 of 90 operationally valid A100 configurations (5 of which met both SLOs), although transferred Full M8 still passed on Query~1 with $0.00$ crashes compared with $3.0$ for TPE.
+
+Within the same hardware stack, transfer across model scales worked cleanly. Deploying frozen 7B $v_4$ ZeroLLM zero-shot on Ascend Qwen2.5-14B ($W_5$-14B, 2 seeds) passed on Query~1 at $344.87$\,tok/s with $0.00$ crashes, matching TPE ($345.21$\,tok/s, $4.00$ crashes) and beating Default ($313.51$\,tok/s). One-step adaptation on the 12-record $W_4$-14B trajectory (containing 2 crashes) promoted $v_5$, raising trajectory $\tau_b$ from $+0.064$ to $+0.754$ and crash recall from $0\%$ to $100\%$; on the 34-record held-out $W_5$-14B pool (which had 0 crashes), $v_4$ and $v_5$ tied at $\tau_b = +0.097$.
+
+A matching polarity flip appears across traffic regimes on Tesla T4 (\cref{fig:dual_polarity}b). Sweeping prompt-to-output copy overlap with arrival timestamps, lengths, and scheduling fixed moved exact Prometheus draft acceptance from $0.4\%$ at $0\%$ copy ($+24.5$ to $+32.9$\,ms TTFT overhead) through near-neutral behavior at $45\%$ copy ($13.9\%$ to $18.6\%$ acceptance) to $71.3\%$ at $100\%$ verbatim refactoring, where 5-gram drafting cut P95 TPOT $3.49\times$ ($67.7$ to $19.4$\,ms) and raised throughput $25.2\%$ ($108.4$ to $135.7$\,tok/s).
 
 \subsection{Dev-to-Sealed Tail-Latency Cliffs and Margin-Aware Search}
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.94\linewidth]{figures/fig_closing_tail_cliff.pdf}
-  \caption{Dev-to-sealed tail-latency analysis: (a) Testbed~B five-group factorial control across 3 unseen 90\,s traces showing sign reversal of \texttt{batched=512} across backgrounds and $0/15$ joint SLO pass under $14.9\%$-accept \texttt{ngram\_3}; (b) descriptive blind 90\,s audit across 3 disjoint traces (18 unique runs $\to$ 27 method-seed-trace observations) showing Search-Time Margin-Aware RSI lifting joint pass $2.33\times$ ($33.3\% \to 77.8\%$) and TPOT pass to $100\%$; (c) overload P95 TTFT contrast on Ascend ($+10\%$ QPS) and T4 $W_6$ ($+16\%$ QPS, showing Margin-RSI at $782.5$\,ms, $35.3\times$ vs.\ TPE).}
+  \includegraphics[width=0.84\linewidth]{figures/fig_closing_tail_cliff.pdf}
+  \caption{Dev-to-sealed tail-latency analysis: (a) Testbed~B five-group factorial control across three 90\,s traces showing sign reversal for a 512 batch limit and 0/15 joint passes under $14.9\%$-acceptance 3-gram drafting; (b) descriptive blind 90\,s audit (3 disjoint traces, 18 runs, 27 observations) where Margin-Aware RSI raises joint compliance $2.33\times$ ($33.3\%$ to $77.8\%$) and TPOT to $100\%$; (c) overload P95 TTFT on Ascend ($+10\%$ QPS) and T4 $W_6$ ($+16\%$ QPS, $35.3\times$ below TPE).}
   \label{fig:closing_cliff}
 \end{figure}
 
-Both testbeds independently exposed a dev-to-sealed tail-latency cliff under zero-margin objectives. On Ascend 910C under $+10\%$ QPS overload (Appendix~\cref{tab:sealed_a}), Full M8 and Full M100 cut P95 TTFT by \textbf{$13.6\times$} on $W_5$ and \textbf{$110.8\times$} on $W_6$ over Default, yet \textbf{0/24} primary RSI-family sealed runs (4 rows $\times$ 2 workloads $\times$ 3 repeats) kept both bounds jointly, whereas TPE and TPE+Guard passed $3/3$ on $W_6$ at $95.8$\,ms TPOT (Full M100 missed $96$\,ms at $96.4$\,ms). On T4 $W_5$, an initial 90\,s ABBA audit showed \textbf{5/6} finalists (including Ours $v_4$ at $1322.5$\,ms) breaching the $1120$\,ms TTFT cap while only Random seed-0 passed ($1075.3$\,ms).
+Both testbeds exposed a dev-to-sealed tail-latency cliff under zero-margin objectives. On Ascend 910C under $+10\%$ scheduled QPS overload (Appendix~\cref{tab:sealed_a}), Full M8 and Full M100 cut P95 TTFT $13.6\times$ on $W_5$ and $110.8\times$ on $W_6$ over Default, yet 0/24 primary RSI-family sealed runs (4 rows, 2 workloads, 3 repeats) kept both bounds jointly. On $W_6$, TPE and TPE + Guard passed 3/3 at $95.8$\,ms TPOT, while Full M100 missed the $96$\,ms cap at $96.4$\,ms. Independently, an initial 90\,s ABBA audit on T4 $W_5$ found 5/6 finalists, including Ours $v_4$ ($1322.5$\,ms), breaching $1120$\,ms TTFT while only Random seed-0 passed ($1075.3$\,ms).
 
-\paragraph{Factorial Control and Search-Time Margin-Aware Evaluation (Testbed B).}
-A five-group factorial control across three unseen 90\,s traces (15 uncached runs; \cref{fig:closing_cliff}a, Appendix~\cref{tab:t4_exp12}) refutes universal single-knob attribution: cutting \texttt{batched} $2048 \to 512$ reduced TTFT by $92.2$\,ms on $v_4$'s high-concurrency background (\texttt{seqs=256}) yet \emph{reversed sign} at \texttt{seqs=64}, where raising $512 \to 2048$ cut TTFT by $79.1$\,ms. None of the 15 evaluations met both SLOs: all retained \texttt{ngram\_3} at $14.9\%$ acceptance ($\approx 33{,}000$ wasted drafts/trace), with observed TPOT of $167.7$--$176.3$\,ms (without a matched speculation-off control, we treat speculation as an associative factor motivating margin-aware search). In a descriptive blind audit across three disjoint 90\,s traces (18 unique runs $\to$ 27 method-seed-trace observations; \cref{fig:closing_cliff}b), \textbf{Post-Hoc Margin (99\%) gained $0\%$} ($3/9 = 33.3\%$) because prior trajectories kept \texttt{ngram\_3}. By contrast, \textbf{Search-Time Margin-Aware RSI} selected \texttt{off} with moderate concurrency (\texttt{seqs} $\in \{32, 64\}$, \texttt{gmu=0.70}), expanded Dev margin $3.5\times$ ($+6.6\% \to +23.0\%$), lifted blind joint compliance \textbf{$2.33\times$} ($33.3\% \to \mathbf{77.8\%}$; seed~1 passed $3/3$), achieved \textbf{$100\%$ TPOT pass} ($-60.3$\,ms, $5.4\times$ lower SD), and traded $5.1\%$ blind throughput ($208.7 \to 198.1$\,tok/s; $-6.2\%$ selected Dev). On T4 $W_6$, Margin-RSI reached top Dev throughput ($489.71 \pm 1.26$\,tok/s, $29.3\%$ TTFT headroom); under $+16\%$ QPS surge (\cref{fig:closing_cliff}c), T4 FP16 decode bandwidth ($\approx 680$\,tok/s) capped all 6 finalists at $0/3$, yet Margin-RSI kept top throughput ($680.2$\,tok/s) and lowest non-starved TPOT ($138.7$\,ms) at $782.5$\,ms TTFT ($35.3\times$ vs.\ TPE's $27.7$\,s starvation; Ours $v_4$: $679.9$\,ms, $40.7\times$).
+\paragraph{Factorial control and Search-Time Margin-Aware evaluation (Testbed B).}
+A five-group factorial control across three 90\,s traces (15 uncached runs; \cref{fig:closing_cliff}a, Appendix~\cref{tab:t4_exp12}) refutes single-knob batching attribution: cutting the batch limit from $2048$ to $512$ lowered TTFT by $92.2$\,ms at 256 sequences ($v_4$) but reversed sign at 64 sequences, where raising it to $2048$ lowered TTFT by $79.1$\,ms. All 15 runs missed joint SLOs under $14.9\%$-acceptance 3-gram drafting (about $33{,}000$ wasted drafts/trace, TPOT $167.7$ to $176.3$\,ms). Without a matched speculation-off arm, we treat low-acceptance drafting as an associative factor motivating margin-aware search.
+
+In a descriptive blind audit across three disjoint 90\,s traces (18 unique runs, 27 method-seed-trace observations; \cref{fig:closing_cliff}b), Post-Hoc Margin selection ($99\%$) gained $0\%$ ($3/9$, or $33.3\%$) because earlier trajectories kept 3-gram drafting. Search-Time Margin-Aware RSI instead chose disabled speculation with moderate concurrency (32 or 64 sequences, $0.70$ memory cap), expanded Dev minimum margin $3.5\times$ ($+6.6\%$ to $+23.0\%$), raised blind joint compliance $2.33\times$ ($33.3\%$ to $77.8\%$, seed~1 passing 3/3), reached $100\%$ TPOT compliance ($60.3$\,ms lower TPOT, $5.4\times$ lower SD), and traded $5.1\%$ blind throughput ($208.7$ to $198.1$\,tok/s; $6.2\%$ on selected Dev throughput). On T4 $W_6$, Margin-RSI reached top Dev throughput ($489.71 \pm 1.26$\,tok/s, $29.3\%$ TTFT headroom). Under $W_6$'s $+16\%$ QPS surge (\cref{fig:closing_cliff}c), T4 FP16 bandwidth (near $680$\,tok/s) capped all six finalists at 0/3, yet Margin-RSI held top throughput ($680.2$\,tok/s) and lowest non-starved TPOT ($138.7$\,ms) at $782.5$\,ms TTFT ($35.3\times$ below TPE's $27.7$\,s starvation; Ours $v_4$ reached $679.9$\,ms, $40.7\times$).
 
 % ======= 6. Limitations and Conclusion =======
 \section{Limitations and Conclusion}
 
-\paragraph{Limitations and Future Work.}
-First, fine ranking inside narrow feasible bands stays weak across both testbeds ($\tau_{\mathrm{feas}} = -0.702$ on Ascend $W_5$; $-0.022$ and $-0.231$ on T4), and Ascend $W_6$ recall fell to $42.9\%$, motivating white-box guards paired with lightweight continuous surrogates. Second, whole-file rewrites can fail syntactically under cross-stack shifts (all three 1-step A100 $W_6$ attempts failed to parse), motivating diff-based edits. Third, Margin-Aware RSI trades $5.1\%$ blind ($6.2\%$ Dev) speed on T4 $W_5$, lacked a matched speculation-off arm in Exp~1, and has not yet been ported to Ascend 910C/14B or multi-GPU stacks. Fourth, none of the tested T4 configurations restored compliance under saturation (T4 $W_6$ $+16\%$ QPS; on Ascend $W_6$ $+10\%$ QPS, TPE passed $3/3$ while RSI narrowly missed), and 2--3 seed synthetic studies with moving alias \texttt{deepseek-flash} remain descriptive (Appendix~A).
+\paragraph{Limitations and future work.}
+Four limitations stand out. First, fine ranking inside narrow feasible bands stayed weak across both testbeds ($\tau_{\mathrm{feas}} = -0.702$ on Ascend $W_5$; $-0.022$ and $-0.231$ on T4), and Ascend $W_6$ crash recall fell to $42.9\%$; pairing white-box guards with a lightweight continuous surrogate inside the feasible set is a natural next step. Second, whole-file rewrites failed syntactically under sharp cross-stack shifts (all three 1-step A100 $W_6$ attempts failed to parse), pointing toward diff-based edits. Third, Margin-Aware RSI traded $5.1\%$ blind ($6.2\%$ Dev) throughput on T4 $W_5$, lacked a matched speculation-off arm in Exp~1, and remains untested on Ascend 910C, 14B models, or multi-GPU setups. Fourth, no tested T4 setting restored compliance under $+16\%$ saturation (whereas TPE passed 3/3 on Ascend $W_6$ $+10\%$ overload while RSI missed by $0.4$\,ms), and 2- to 3-seed synthetic studies using the moving DeepSeek API alias remain descriptive (Appendix~A).
 
 \paragraph{Conclusion.}
-Across 1,438 real hardware runs spanning Ascend 910C, NVIDIA A100-40GB, and NVIDIA Tesla T4, Bi-Level RSI shows that evolving deterministic Python filtering and ranking code reduces black-box crash waste and improves low-budget Dev reliability. Matched-pair and overlap audits expose sensitivity reversals across stacks and traffic regimes, while Testbed~B's AST sandbox and Search-Time Margin-Aware RSI point toward safer, margin-aware serving auto-tuners.
+Across 1,438 real hardware runs on Ascend 910C, NVIDIA A100-40GB, and NVIDIA Tesla T4, evolving deterministic Python filtering and ranking code cut crash waste and improved low-budget development reliability. Matched-pair and overlap audits showed opposite parameter sensitivities across stacks and traffic overlap, while Testbed~B's AST sandbox and Search-Time Margin-Aware RSI improved blind 90-second tail-latency compliance without changing the evaluator.
 
 % ======= Outside 6-page Main Body =======
 \newpage
@@ -257,8 +258,8 @@ Across 1,438 real hardware runs spanning Ascend 910C, NVIDIA A100-40GB, and NVID
     \rowcolor{headtint}
     Member & Responsibilities & Ratio \\
     \midrule
-    Haoyu Lin & Co-designed Bi-Level RSI; built and executed \textbf{Testbed~A} (960 real runs across Huawei Ascend 910C 7B/14B and NVIDIA A100-40GB 7B); conducted platform-stack matched-pair analysis, 7B$\to$14B transfer, overload stress audits, and unified 6-page report \& poster integration. & 50\% \\
-    Tengxin Li & Co-designed Bi-Level RSI; built and executed \textbf{Testbed~B} (478 real runs on NVIDIA Tesla T4 3B); implemented static AST + \texttt{python -I} sandbox, smooth sigmoid routing, exact Prometheus telemetry, $3\times 3$ speculative sweep, 5-group factorial control, and \textbf{Search-Time Margin-Aware RSI} blind evaluation. & 50\% \\
+    Haoyu Lin & Co-designed Bi-Level RSI; built and executed Testbed~A (960 real runs across Huawei Ascend 910C 7B/14B and NVIDIA A100-40GB 7B); conducted platform-stack matched-pair analysis, 7B-to-14B transfer, overload stress audits, and unified 6-page report and poster integration. & 50\% \\
+    Tengxin Li & Co-designed Bi-Level RSI; built and executed Testbed~B (478 real runs on NVIDIA Tesla T4 3B); implemented static AST subprocess sandboxing, continuous sigmoid routing, exact Prometheus telemetry, $3\times 3$ speculative sweep, 5-group factorial control, and Search-Time Margin-Aware RSI blind evaluation. & 50\% \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -266,15 +267,15 @@ Across 1,438 real hardware runs spanning Ascend 910C, NVIDIA A100-40GB, and NVID
 \section*{Reproducibility Checklist}
 {\raggedright
 \begin{itemize}[leftmargin=1.4em, itemsep=2pt]
-  \item \textbf{Testbed A Artifacts (960 runs):} Source modules (\texttt{f9\_rsi/}), experiment harnesses (\texttt{scripts/}), frozen rules and rankers (\texttt{results/real\_910c\_v3/rsi\_generations/}, \texttt{results/conf\_14b/rsi\_adapt/}), 901 cached Dev records (344 Phase-1 + 557 Phase-2), 59 Phase-2 Sealed records (excluding 7 archived Phase-1 sealed checks), and sanitized server-log evidence (\texttt{results/extracted\_server\_log\_evidence.json}) are publicly released at \url{https://github.com/CatCattle/bi-level-rsi-llm-serving}. Original Phase-2 W5/W6 step-level trajectory files and rejected candidate pools were not retained (the current harness logs trajectories for future runs).
-  \item \textbf{Testbed B Artifacts (478 runs):} Full source (\texttt{schema.py}, \texttt{immutable\_eval/}, \texttt{agent/}, \texttt{agent/margin\_aware.py}, \texttt{baselines/followup\_methods.py}, \texttt{run\_suite.py}, \texttt{run\_followup.py}), 15 passing unit tests (\texttt{tests/}), deterministic trace generators, quarantined caches (338 Standard 2-vCPU T4 runs + 140 High-RAM 8-vCPU T4 runs; 387 unique Dev records + 91 sealed, factorial, and speculative-sweep runs $= 478$), and frozen $v_0$--$v_4$ artifacts are maintained by Tengxin Li for merged release in the same repository; unified plotting scripts currently read Testbed~B summary values transcribed from archived audit tables pending repository merge.
-  \item \textbf{Environments \& Models:} Testbed~A: Ascend 910C (Atlas 800T A3, 64\,GB HBM/die, driver \texttt{26.0.rc1}, \texttt{vllm-ascend:v0.30.0rc1-a3}, vLLM~0.30.0, \texttt{optuna==5.1.0}); NVIDIA A100-SXM4-40GB (driver \texttt{580.82.07}, CUDA~13.0, PyTorch~2.14.0, vLLM~0.35.0); models \texttt{Qwen/Qwen2.5-7B-Instruct} and \texttt{14B-Instruct} (BF16). Testbed~B: Google Colab NVIDIA Tesla T4 (15\,GB, Turing SM 7.5), Python~3.12/3.13, vLLM~0.35.0, Optuna, \texttt{Qwen/Qwen2.5-3B-Instruct} (FP16). Both testbeds used DeepSeek via moving API alias \texttt{deepseek-flash}.
-  \item \textbf{Figure Regeneration:} Unified report figures (\cref{fig:pipeline,fig:dual_polarity,fig:closing_cliff,fig:app_t4_ladder}) regenerate via \texttt{uv run python scripts/plot\_unified\_figures.py}; Testbed~A supplementary figures regenerate via \texttt{uv run python scripts/plot\_final\_figures.py}.
+  \item \textbf{Testbed A artifacts (960 runs):} Source modules (\texttt{f9\_rsi/}), experiment harnesses (\texttt{scripts/}), frozen rules and rankers (\texttt{results/real\_910c\_v3/rsi\_generations/}, \texttt{results/conf\_14b/rsi\_adapt/}), 901 cached Dev records (344 Phase-1 plus 557 Phase-2), 59 Phase-2 Sealed records (excluding 7 archived Phase-1 sealed checks), and sanitized server-log evidence (\texttt{results/extracted\_server\_log\_evidence.json}) are publicly released at \url{https://github.com/CatCattle/bi-level-rsi-llm-serving}. Original Phase-2 $W_5$ and $W_6$ step-level trajectory files and rejected candidate pools were not retained (the current harness logs trajectories for future runs).
+  \item \textbf{Testbed B artifacts (478 runs):} Full source (\texttt{schema.py}, \texttt{immutable\_eval/}, \texttt{agent/}, \texttt{agent/margin\_aware.py}, \texttt{baselines/followup\_methods.py}, \texttt{run\_suite.py}, \texttt{run\_followup.py}), 15 passing unit tests (\texttt{tests/}), deterministic trace generators, quarantined caches (338 Standard 2-vCPU T4 runs plus 140 High-RAM 8-vCPU T4 runs; 387 unique Dev records plus 91 sealed, factorial, and speculative-sweep runs $= 478$), and frozen $v_0$--$v_4$ artifacts are maintained by Tengxin Li for merged release in the same repository; unified plotting scripts currently read Testbed~B summary values transcribed from archived audit tables pending repository merge.
+  \item \textbf{Environments and models:} Testbed~A used Ascend 910C (Atlas 800T A3, 64\,GB HBM per die, driver \texttt{26.0.rc1}, \texttt{vllm-ascend:v0.30.0rc1-a3}, vLLM~0.30.0, Optuna~5.1.0), NVIDIA A100-SXM4-40GB (driver \texttt{580.82.07}, CUDA~13.0, PyTorch~2.14.0, vLLM~0.35.0), and Qwen2.5-7B-Instruct and 14B-Instruct (BF16). Testbed~B used Google Colab NVIDIA Tesla T4 (15\,GB, Turing SM 7.5), Python~3.12 and 3.13, vLLM~0.35.0, Optuna, and Qwen2.5-3B-Instruct (FP16). Both testbeds queried DeepSeek via the moving API alias \texttt{deepseek-flash}.
+  \item \textbf{Figure regeneration:} Unified report figures (\cref{fig:pipeline,fig:dual_polarity,fig:closing_cliff,fig:app_t4_ladder}) regenerate via \texttt{uv run python scripts/plot\_unified\_figures.py}; Testbed~A supplementary figures regenerate via \texttt{uv run python scripts/plot\_final\_figures.py}.
 \end{itemize}
 }
 
-\section*{Generative AI Usage Disclosure \& Ethics}
-We disclose two distinct uses of Generative AI: (1) \textbf{Algorithmic Subject:} DeepSeek (\texttt{deepseek-flash}) served as the Inner-Loop candidate proposer and Outer-Loop Meta-LLM rewriting experience rules and Python rankers across both testbeds; all evolved JSON rule bases and Python rankers are archived verbatim. (2) \textbf{Engineering, Auditing, and Writing Assistance:} AI coding and auditing assistants (Antigravity / Codex) assisted with harness implementation, multi-round independent forensic audits, plotting scripts, report refinement, and LaTeX formatting. All 1,438 reported serving throughput, tail-latency, speculative-acceptance, and crash metrics were measured directly on real Ascend 910C, NVIDIA A100-40GB, and NVIDIA Tesla T4 hardware. All workload traces are synthetic and contain no personal or copyrighted user data; autonomous code execution risks are mitigated in Testbed~B via static AST whitelisting and \texttt{python -I} subprocess isolation.
+\section*{Generative AI Usage Disclosure and Ethics}
+We disclose two distinct uses of Generative AI. First, as the algorithmic subject, DeepSeek (\texttt{deepseek-flash}) proposed candidate serving configurations in the inner loop and revised experience rules and Python rankers in the outer loop across both testbeds; all evolved JSON rule bases and Python rankers are archived verbatim. Second, AI coding and auditing assistants (Antigravity and Codex) assisted with harness implementation, independent forensic audits, plotting scripts, prose refinement, and LaTeX formatting. All 1,438 reported throughput, tail-latency, speculative-acceptance, and crash metrics were measured directly on real Ascend 910C, NVIDIA A100-40GB, and NVIDIA Tesla T4 hardware. All workload traces are synthetic and contain no personal or copyrighted user data; autonomous code execution risks are mitigated in Testbed~B via static AST whitelisting and isolated subprocess execution.
 
 \section*{Acknowledgment}
 We thank the course instructors and teaching assistants for guidance on experimental rigor, factorial controls, and reproducibility, and the open-source maintainers of vLLM, vLLM-Ascend, Qwen2.5, and Optuna. Any public release of this code and dataset will acknowledge this course.
@@ -288,8 +289,8 @@ We thank the course instructors and teaching assistants for guidance on experime
 \section{Detailed Dual-Testbed Protocol, Fitness Definitions, and Disclosures}
 \label{app:protocol}
 
-\paragraph{Exact Hierarchical Fitness Functions.}
-In \textbf{Testbed~A} (Phase-2 confirmatory and transfer suites), the evaluator enforces strict ordering $\text{Feasible} > \text{SLO-Violated} > \text{Crash}$ via bounded penalties:
+\paragraph{Exact hierarchical fitness functions.}
+In Testbed~A (Phase-2 confirmatory and transfer suites), the evaluator enforces strict ordering $\text{Feasible} > \text{SLO-Violated} > \text{Crash}$ through bounded penalties:
 \begin{equation}
 f_A(c) =
 \begin{cases}
@@ -298,21 +299,21 @@ R(c), & \text{if } \mathrm{OK} \land \delta_T = \delta_D = 0, \\
 -2.0, & \text{if OOM, runtime error, or timeout.}
 \end{cases}
 \end{equation}
-In \textbf{Testbed~B}, the immutable evaluator separates failure classes explicitly into invalid build flags, runtime timeouts/crashes, and OOM crashes:
+In Testbed~B, the immutable evaluator separates failure classes into invalid build flags, runtime timeouts or crashes, and OOM crashes:
 \begin{equation}
 f_B(c, W) =
 \begin{cases}
 \max(R(c), 0.01), & \text{if } \mathrm{OK} \land \delta_T = \delta_D = 0, \\
 \max(-950, -10 - 100(\delta_T + \delta_D)), & \text{if } \mathrm{OK} \land \delta_T + \delta_D > 0, \\
--1000, & \text{if \texttt{invalid\_config}}, \\
--1500, & \text{if timeout/crash or } >5\% \text{ failed}, \\
+-1000, & \text{if invalid configuration}, \\
+-1500, & \text{if timeout, crash, or } >5\% \text{ failed}, \\
 -2000, & \text{if OOM.}
 \end{cases}
 \end{equation}
 
 \begin{table}[ht]
   \centering
-  \caption{Exact configuration domains, workload specifications, and isolation controls across Testbed~A (960 runs) and Testbed~B (478 runs).}
+  \caption{Configuration domains, workload specifications, and isolation controls across Testbed~A (960 runs) and Testbed~B (478 runs).}
   \label{tab:protocol_full}
   \footnotesize
   \begin{tabular}{>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{9.9cm}}
@@ -320,28 +321,28 @@ f_B(c, W) =
     \rowcolor{headtint}
     Component & Exact Specification \\
     \midrule
-    Testbed~A Space ($|\mathcal{C}|=5{,}760$) & \texttt{max\_num\_batched\_tokens} $\in \{512, 1024, 2048, 4096, 8192, 16384\}$; \texttt{max\_num\_seqs} $\in \{16, 32, 64, 128, 256, 512\}$; \texttt{gpu\_memory\_utilization} $\in \{0.75, 0.82, 0.88, 0.93, 0.96\}$; \texttt{block\_size} $\in \{16, 32, 64, 128\}$; booleans \texttt{enable\_prefix\_caching}, \texttt{enable\_chunked\_prefill}, \texttt{enforce\_eager}. Default: \texttt{2048/128/0.90/16/pc=1/cp=1/eager=0}. \\
+    Testbed~A Space ($|\mathcal{C}|=5{,}760$) & Batched token limit in $\{512, 1024, 2048, 4096, 8192, 16384\}$; max sequences in $\{16, 32, 64, 128, 256, 512\}$; memory utilization cap in $\{0.75, 0.82, 0.88, 0.93, 0.96\}$; block size in $\{16, 32, 64, 128\}$; boolean flags for prefix caching, chunked prefill, and eager mode. Default: 2048 batched tokens, 128 seqs, 0.90 memory cap, block 16, prefix and chunked on, eager off. \\
     \addlinespace[2pt]
-    Testbed~A Traces & Synthetic traces with 6 warmups (5 on 14B); Dev 24\,s, Sealed 48\,s. $W_5$ mixed: 235 Dev / 517 Sealed reqs ($9.79 \to 10.77$\,QPS, $+10.00\%$), SLO 1200/152\,ms. $W_6$ decode: 139 Dev / 306 Sealed reqs ($5.79 \to 6.38$\,QPS, $+10.07\%$), SLO 600/96\,ms. $W_5$-14B: SLO 2200/260\,ms, 2 seeds, $+18.65\%$ Sealed QPS. A100: 2 seeds, SLO calibrated via 3 preliminary Dev probes per workload outside $B=12$ (6 total; $W_5$: $503.9$/$38.3$\,ms; $W_6$: $101.5$/$18.3$\,ms). \\
+    Testbed~A Traces & Synthetic traces with 6 warmups (5 on 14B); Dev 24\,s, Sealed 48\,s. $W_5$ mixed: 235 Dev and 517 Sealed requests ($9.79$ to $10.77$\,QPS, $+10.00\%$), SLO 1200/152\,ms. $W_6$ decode: 139 Dev and 306 Sealed requests ($5.79$ to $6.38$\,QPS, $+10.07\%$), SLO 600/96\,ms. $W_5$-14B: SLO 2200/260\,ms, 2 seeds, $+18.65\%$ Sealed QPS. A100: 2 seeds, SLO calibrated via 3 preliminary Dev probes per workload outside $B=12$ (6 total; $W_5$: $503.9$/$38.3$\,ms; $W_6$: $101.5$/$18.3$\,ms). \\
     \addlinespace[2pt]
-    Testbed~A Disclosures & Phase-1 evolution (\texttt{real\_910c\_v3}, 344 Dev records; 7 additional Phase-1 sealed checks excluded from the 960 count) evolved $v_0$--$v_4$ across $W_1$--$W_4$ under an earlier evaluator before fixing objective ordering and Optuna enforcement for Phase~2 (557 Dev + 59 Sealed runs). Phase-2 $W_5$/$W_6$ resumed after HTTP~402 API exhaustion reusing memoized caches (6 and 7 pre-interruption entries sit outside the 142/176 audit pools; recomputing over all 148 $W_5$ entries gives $\tau_b = +0.579$ vs.\ $+0.577$). In-process \texttt{importlib} execution lacked OS sandboxing (subsequently resolved in Testbed~B). \\
+    Testbed~A Disclosures & Phase-1 evolution (344 Dev records; 7 additional Phase-1 sealed checks excluded from the 960 count) evolved $v_0$--$v_4$ across $W_1$--$W_4$ under an earlier evaluator before fixing objective ordering and Optuna enforcement for Phase~2 (557 Dev and 59 Sealed runs). Phase-2 $W_5$ and $W_6$ resumed after HTTP~402 API exhaustion reusing memoized caches (6 and 7 pre-interruption entries sit outside the 142 and 176 audit pools; recomputing over all 148 $W_5$ entries gives $\tau_b = +0.579$ vs.\ $+0.577$). In-process ranker loading lacked OS sandboxing (subsequently addressed in Testbed~B). \\
     \addlinespace[2pt]
-    Testbed~B Space ($|\mathcal{C}|=5{,}184$) & \texttt{max\_num\_batched\_tokens} $\in \{512, 1024, 2048, 4096, 8192, 16384\}$; \texttt{max\_num\_seqs} $\in \{16, 32, 64, 128, 256, 512\}$; \texttt{gpu\_memory\_utilization} $\in \{0.42, 0.55, 0.70, 0.82, 0.90, 0.95\}$; \texttt{block\_size} $\in \{16, 32\}$; \texttt{enable\_prefix\_caching}, \texttt{enable\_chunked\_prefill}; \texttt{speculative\_config} $\in \{\texttt{off}, \texttt{ngram\_3}, \texttt{ngram\_5}\}$ under \texttt{--enforce-eager}. \\
+    Testbed~B Space ($|\mathcal{C}|=5{,}184$) & Batched token limit in $\{512, 1024, 2048, 4096, 8192, 16384\}$; max sequences in $\{16, 32, 64, 128, 256, 512\}$; memory utilization cap in $\{0.42, 0.55, 0.70, 0.82, 0.90, 0.95\}$; block size in $\{16, 32\}$; prefix caching, chunked prefill, and speculative decoding (off, 3-gram, or 5-gram) under eager execution. \\
     \addlinespace[2pt]
-    Testbed~B Traces \& Accounting & $W_1$ bursty chat ($5.48$\,QPS, 450/85\,ms), $W_2$ RAG ($1.05$\,QPS, 85\% prefix, 1400/135\,ms), $W_3$ indep.\ summ.\ ($0.58$\,QPS, 2950/138\,ms), $W_4$ verbatim code edit ($0.30$\,QPS, 85\% $n$-gram, 320/45\,ms). Unseen $W_5$ mixed: $1.625$\,QPS, 40\,s dev / 90\,s sealed + 3 factorial traces (\texttt{sealed\_ctrl0..2}) + 3 blind traces (\texttt{sealed\_eval0..2}), SLO 1120/122\,ms. Unseen $W_6$ decode: $2.175$\,QPS dev / $2.53$\,QPS sealed ($+16\%$, $5.2$\,QPS 5\,s burst), SLO 600/96\,ms. Total 478 physical runs $= 387$ unique Dev ($W_1$--$W_4$: 96, $W_5$: 182, $W_6$: 109) $+ 91$ uncached sealed/factorial/speculative runs (18 Day-6 + 15 Exp~1 + 18 Exp~2b + 9 Exp~5 + 18 $W_6$ sealed + 13 $W_6$ pilot calibration), strictly quarantined across 338 Standard 2-vCPU vs.\ 140 High-RAM 8-vCPU T4 runs. \\
+    Testbed~B Traces and Accounting & $W_1$ bursty chat ($5.48$\,QPS, 450/85\,ms), $W_2$ RAG ($1.05$\,QPS, 85\% prefix, 1400/135\,ms), $W_3$ independent summarization ($0.58$\,QPS, 2950/138\,ms), $W_4$ verbatim code edit ($0.30$\,QPS, 85\% $n$-gram, 320/45\,ms). Unseen $W_5$ mixed: $1.625$\,QPS, 40\,s dev and 90\,s sealed, plus 3 control traces and 3 blind evaluation traces, SLO 1120/122\,ms. Unseen $W_6$ decode: $2.175$\,QPS dev and $2.53$\,QPS sealed ($+16\%$, $5.2$\,QPS 5\,s burst), SLO 600/96\,ms. Total 478 physical runs $= 387$ unique Dev ($W_1$--$W_4$: 96, $W_5$: 182, $W_6$: 109) $+ 91$ uncached sealed, factorial, and speculative runs (18 Day-6, 15 Exp~1, 18 Exp~2b, 9 Exp~5, 18 $W_6$ sealed, and 13 $W_6$ pilot calibration), strictly quarantined across 338 Standard 2-vCPU and 140 High-RAM 8-vCPU T4 runs. \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\paragraph{W5 SLO Sensitivity and Hardware Log Details (Testbed A).}
-Sweeping SLO multipliers across all 119 OK configurations on Ascend $W_5$ shows a sharp feasibility boundary: at $0.95\times$ only 1/119 passes (TPE+Guard 1/3); at $0.99\times$, 14/119 (KB4/R0 3/3, Full M8 2/3, TPE 1/3); at $1.00\times$--$1.01\times$, 21/119 (RSI 3/3 vs.\ TPE 1/3); and at $1.05\times$, 28/119. Across the 105/105 Ascend matched pairs favoring $\texttt{gmu}=0.75$ over $0.82$/$0.88$ (51 historical, 25 $W_5$, 29 $W_6$), median throughput rose $+23.0$ to $+90.2$\,tok/s with $-7.5$ to $-19.4$\,ms TPOT savings. High-\texttt{gmu} ($\ge 0.93$) graph OOM rates were 33/39 ($84.6\%$) on Phase-1 v3, 9/16 ($56.2\%$) on $W_5$, 9/16 ($56.2\%$) on $W_6$, and 0/13 on A100 (CUDA Graph footprint $0.09$--$0.53$\,GiB, median $0.46$\,GiB across 57 OK logs; A100 OK SLO miss: 23/57 graph vs.\ 35/35 eager). Across all 14 primary Ascend sealed groups, throughput CV was $<1\%$ and TTFT CV was $0.28\%$--$2.18\%$.
+\paragraph{W5 SLO sensitivity and hardware log details (Testbed A).}
+Sweeping SLO multipliers across all 119 operationally valid configurations on Ascend $W_5$ shows a sharp feasibility boundary: at $0.95\times$ only 1 of 119 passes (TPE + Guard 1/3); at $0.99\times$, 14 of 119 pass (Exp-Only 3/3, Full M8 2/3, TPE 1/3); at $1.00\times$ to $1.01\times$, 21 of 119 pass (RSI 3/3 versus TPE 1/3); and at $1.05\times$, 28 of 119 pass. Across the 105 of 105 Ascend matched pairs favoring a $0.75$ memory cap over $0.82$ and $0.88$ (51 historical, 25 on $W_5$, and 29 on $W_6$), median throughput rose by $23.0$ to $90.2$\,tok/s with $7.5$ to $19.4$\,ms lower TPOT. High-memory ($\ge 0.93$) graph OOM rates were 33/39 ($84.6\%$) on Phase-1, 9/16 ($56.2\%$) on $W_5$, 9/16 ($56.2\%$) on $W_6$, and 0/13 on A100 (CUDA Graph footprint $0.09$ to $0.53$\,GiB, median $0.46$\,GiB across 57 logs; A100 SLO miss: 23/57 graph versus 35/35 eager). Across all 14 primary Ascend sealed groups, throughput CV stayed below $1\%$ and TTFT CV ranged from $0.28\%$ to $2.18\%$.
 
 \newpage
 \section{Detailed Quantitative Tables for Testbed A and Testbed B}
 
 \begin{table}[ht]
   \centering
-  \caption{Testbed~A interleaved held-out stress verification (3 cache-bypassing repeats per finalist; 42 primary runs) under $+10.00\%$ ($W_5$) and $+10.07\%$ ($W_6$) scheduled QPS on Ascend 910C 7B. Mean P95 TTFT/TPOT (ms), throughput (Tok/s), and Joint passes (0/24 across the 4 shaded RSI-family rows).}
+  \caption{Testbed~A interleaved held-out stress verification (3 cache-bypassing repeats per finalist; 42 primary runs) under $+10.00\%$ ($W_5$) and $+10.07\%$ ($W_6$) scheduled QPS on Ascend 910C 7B. Mean P95 TTFT and TPOT (ms), throughput (Tok/s), and Joint passes (0/24 across the 4 shaded RSI-family rows).}
   \label{tab:sealed_a}
   \footnotesize
   \setlength{\tabcolsep}{3.2pt}
@@ -356,7 +357,7 @@ Sweeping SLO multipliers across all 119 OK configurations on Ascend $W_5$ shows 
     TPE + Guard & 980.2 & 182.6 & \textbf{925.2} & 0/3 & \textbf{316.3} & \textbf{95.8} & \textbf{1391.6} & \textcolor{passgreen}{\textbf{3/3}} \\
     \midrule
     \rowcolor{rsitint}
-    KB4/R0 (Exp.\ Only) & \textbf{966.9} & 185.8 & 916.9 & 0/3 & 335.0 & 98.7 & 1369.1 & 0/3 \\
+    Exp-Only ($\mathcal{K}_4, v_0$) & \textbf{966.9} & 185.8 & 916.9 & 0/3 & 335.0 & 98.7 & 1369.1 & 0/3 \\
     \rowcolor{rsitint}
     Full M8 & 1105.7 & 186.3 & 913.5 & 0/3 & 331.3 & 98.7 & 1369.7 & 0/3 \\
     \rowcolor{rsitint}
@@ -367,12 +368,12 @@ Sweeping SLO multipliers across all 119 OK configurations on Ascend $W_5$ shows 
   \end{tabular}
 
   \vspace{2pt}
-  {\scriptsize $^\dagger$W5 Default TPOT repeats: $151.69, 152.05, 151.48$\,ms (misses TTFT SLO on all 3). Shared finalists: W6 TPE / TPE+Guard; W5 Full M100 / ZeroLLM $v_4$.}
+  {\scriptsize $^\dagger$W5 Default TPOT repeats: $151.69, 152.05, 151.48$\,ms (misses TTFT SLO on all 3). Shared finalists: W6 TPE and TPE + Guard; W5 Full M100 and ZeroLLM $v_4$.}
 \end{table}
 
 \begin{table}[ht]
   \centering
-  \caption{Testbed~B Exp~1 five-group factorial control (top, 15 uncached runs on \texttt{sealed\_ctrl0..2}) and Exp~2b blind verification (bottom, 18 uncached unique runs mapped to 27 method-seed-trace evaluations across \texttt{sealed\_eval0..2}; SLO 1120/122\,ms).}
+  \caption{Testbed~B Exp~1 five-group factorial control (top, 15 uncached runs across three unseen 90\,s control traces) and Exp~2b blind verification (bottom, 18 uncached unique runs mapped to 27 method-seed-trace evaluations across three disjoint 90\,s blind traces; SLO 1120/122\,ms).}
   \label{tab:t4_exp12}
   \resizebox{\linewidth}{!}{%
   \footnotesize
@@ -380,32 +381,32 @@ Sweeping SLO multipliers across all 119 OK configurations on Ascend $W_5$ shows 
   \begin{tabular}{llcccccc}
     \toprule
     \rowcolor{headtint}
-    \multicolumn{8}{l}{\textbf{Exp 1: 5-Group Factorial Control} (\texttt{sealed\_ctrl0..2}, all \texttt{ngram\_3}, $14.9\%$ draft acceptance)} \\
+    \multicolumn{8}{l}{\textbf{Exp 1: 5-Group Factorial Control} (three unseen 90\,s control traces, all 3-gram drafting, $14.9\%$ acceptance)} \\
     \midrule
-    Group & Knobs (\texttt{mbt/seqs/gmu/bs/spec}) & Joint & P95 TTFT (ms) & P95 TPOT (ms) & Tput & Acc. & Key Contrast \\
+    Group & Setting (batch, seqs, mem, block, spec) & Joint & P95 TTFT (ms) & P95 TPOT (ms) & Tput & Acc. & Key Contrast \\
     \midrule
-    A ($v_4$) & \texttt{2048/256/0.82/32/ng3} & 0/3 & $1295.2 \pm 199.7$ & $176.3 \pm 48.7$ & 184.1 & 14.9\% & Baseline Ours $v_4$ \\
-    B ($v_4$) & \texttt{512/256/0.82/32/ng3} & 0/3 & $1203.0 \pm 167.8$ & $168.2 \pm 39.1$ & 185.1 & 14.9\% & $-92.2$\,ms vs.\ A \\
-    C (Rnd) & \texttt{512/64/0.55/16/ng3} & 0/3 & $1248.8 \pm 181.5$ & $167.7 \pm 41.1$ & 184.4 & 14.9\% & Random winner \\
-    D (Rnd) & \texttt{2048/64/0.55/16/ng3} & 0/3 & $\mathbf{1169.7} \pm 153.7$ & $172.6 \pm 47.3$ & 185.6 & 14.9\% & $-79.1$\,ms vs.\ C (reversed) \\
-    E (Rnd) & \texttt{512/64/0.82/16/ng3} & 0/3 & $1222.2 \pm 146.0$ & $171.0 \pm 52.3$ & 185.1 & 14.9\% & $-26.6$\,ms vs.\ C \\
+    A ($v_4$) & 2048, 256, 0.82, 32, 3-gram & 0/3 & $1295.2 \pm 199.7$ & $176.3 \pm 48.7$ & 184.1 & 14.9\% & Baseline Ours $v_4$ \\
+    B ($v_4$) & 512, 256, 0.82, 32, 3-gram & 0/3 & $1203.0 \pm 167.8$ & $168.2 \pm 39.1$ & 185.1 & 14.9\% & $-92.2$\,ms vs.\ A \\
+    C (Rnd) & 512, 64, 0.55, 16, 3-gram & 0/3 & $1248.8 \pm 181.5$ & $167.7 \pm 41.1$ & 184.4 & 14.9\% & Random winner \\
+    D (Rnd) & 2048, 64, 0.55, 16, 3-gram & 0/3 & $\mathbf{1169.7} \pm 153.7$ & $172.6 \pm 47.3$ & 185.6 & 14.9\% & $-79.1$\,ms vs.\ C (reversed) \\
+    E (Rnd) & 512, 64, 0.82, 16, 3-gram & 0/3 & $1222.2 \pm 146.0$ & $171.0 \pm 52.3$ & 185.1 & 14.9\% & $-26.6$\,ms vs.\ C \\
     \midrule
     \rowcolor{headtint}
-    \multicolumn{8}{l}{\textbf{Exp 2b: Blind Evaluation Across 3 Disjoint 90\,s Traces} (\texttt{sealed\_eval0..2}, 9 observations/method)} \\
+    \multicolumn{8}{l}{\textbf{Exp 2b: Blind Evaluation Across Three Disjoint 90\,s Traces} (9 observations per method)} \\
     \midrule
     Method & Selected Finalists (3 seeds) & Joint $\uparrow$ & TTFT / TPOT Pass & P95 TTFT (ms) & P95 TPOT (ms) & Tput & Trade-off vs.\ Ours $v_4$ \\
     \midrule
-    Ours $v_4$ & \texttt{2048/\{256,128\}/0.82/\{32,16\}/ng3} & 3/9 (33.3\%) & 6/9 / 3/9 & $1082.7 \pm 124.8$ & $161.1 \pm 42.3$ & 208.7 & Reference \\
-    Post-Hoc (99\%) & \texttt{\{2048,4096\}/\{256,128\}/0.82/ng3} & 3/9 (33.3\%) & 6/9 / 3/9 & $1081.5 \pm 126.9$ & $161.6 \pm 42.5$ & 208.1 & $+0.0\%$ pass (ineffective) \\
+    Ours $v_4$ & 2048, seqs 256/128, mem 0.82, 3-gram & 3/9 (33.3\%) & 6/9 / 3/9 & $1082.7 \pm 124.8$ & $161.1 \pm 42.3$ & 208.7 & Reference \\
+    Post-Hoc (99\%) & 2048/4096, seqs 256/128, mem 0.82, 3-gram & 3/9 (33.3\%) & 6/9 / 3/9 & $1081.5 \pm 126.9$ & $161.6 \pm 42.5$ & 208.1 & $+0.0\%$ pass (ineffective) \\
     \rowcolor{tealtint}
-    Margin-RSI $v_4$ & \texttt{2048/\{32,64\}/0.70/16/off} & \textbf{7/9 (77.8\%)} & \textbf{7/9 / 9/9 (100\%)} & $\mathbf{973.0} \pm 233.6$ & $\mathbf{100.8} \pm \mathbf{7.9}$ & 198.1 & \textbf{$2.33\times$ pass, $-60.3$\,ms TPOT} \\
+    Margin-RSI $v_4$ & 2048, seqs 32/64, mem 0.70, block 16, off & \textbf{7/9 (77.8\%)} & \textbf{7/9 / 9/9 (100\%)} & $\mathbf{973.0} \pm 233.6$ & $\mathbf{100.8} \pm \mathbf{7.9}$ & 198.1 & \textbf{$2.33\times$ pass, $-60.3$\,ms TPOT} \\
     \bottomrule
   \end{tabular}}
 \end{table}
 
 \begin{table}[ht]
   \centering
-  \caption{Testbed~B offline white-box audit across all 387 unique deduplicated Tesla T4 Dev evaluations ($W_1$--$W_4$: 96; unseen $W_5$: 182 incl.\ 40 crashes; unseen $W_6$: 109 incl.\ 21 crashes), reporting feasible false-rejection counts separately for $W_5$ and $W_6$.}
+  \caption{Testbed~B offline white-box audit across all 387 unique deduplicated Tesla T4 Dev evaluations ($W_1$--$W_4$: 96; unseen $W_5$: 182 including 40 crashes; unseen $W_6$: 109 including 21 crashes), reporting feasible false-rejection counts separately for $W_5$ and $W_6$.}
   \label{tab:t4_audit}
   \resizebox{\linewidth}{!}{%
   \footnotesize
@@ -431,7 +432,7 @@ Sweeping SLO multipliers across all 119 OK configurations on Ascend $W_5$ shows 
 \begin{figure}[ht]
   \centering
   \includegraphics[width=\linewidth]{figures/fig_app_t4_ladder.pdf}
-  \caption{Testbed~B (NVIDIA Tesla T4, Qwen2.5-3B) supplementary audit: (a) 36-trial exploration safety breakdown on unseen decode-heavy $W_6$, contrasting Optuna TPE's $86.1\%$ crash collapse ($0\%$ feasible) with ZeroLLM $v_2$/$v_4$'s $100\%$ feasible exploration and $0$ crashes; (b) strictly monotonic training $\tau_b$ progression ($0.000 \to 0.559$) and $100\%$ zero-shot $W_6$ crash recall with zero feasible false rejections.}
+  \caption{Testbed~B (NVIDIA Tesla T4, Qwen2.5-3B) supplementary audit: (a) 36-trial exploration safety breakdown on unseen decode-heavy $W_6$, contrasting Optuna TPE's $86.1\%$ crash rate ($0\%$ feasible) with ZeroLLM $v_2$ and $v_4$'s $100\%$ feasible exploration and zero crashes; (b) monotonic training $\tau_b$ progression from $0.000$ to $0.559$ and $100\%$ zero-shot $W_6$ crash recall with zero feasible false rejections.}
   \label{fig:app_t4_ladder}
 \end{figure}
 
@@ -446,14 +447,14 @@ Sweeping SLO multipliers across all 119 OK configurations on Ascend $W_5$ shows 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{figures/fig2_convergence_and_ablation.pdf}
-  \caption{Testbed~A convergence and query-efficiency ablations: (a) anytime convergence on Ascend $W_5$ (mean $\pm 1$ sample SD for Full M8 and TPE); (b) cross-ablation and zero-LLM mean queries to first feasibility across $W_5$ and $W_6$, highlighting $-52.4\%$ queries vs.\ KB4/R0 on $W_5$ and $-64.3\%$ queries from KB2/R2 to KB2/R4 on $W_6$.}
+  \caption{Testbed~A convergence and query-efficiency ablations: (a) anytime convergence on Ascend $W_5$ (mean $\pm 1$ sample SD for Full M8 and TPE); (b) cross-ablation and zero-LLM mean queries to first feasibility across $W_5$ and $W_6$, showing $52.4\%$ fewer queries than Exp-Only on $W_5$ and $64.3\%$ fewer queries from KB2/R2 to KB2/R4 on $W_6$.}
   \label{fig:app_fig2}
 \end{figure}
 
 \begin{figure}[ht]
   \centering
   \includegraphics[width=\linewidth]{figures/fig3_offline_ranker_audit.pdf}
-  \caption{Testbed~A offline white-box ranker audit across four unseen real-hardware pools: (a) global Kendall's $\tau_b$ vs.\ feasible-subset $\tau_{\mathrm{feas}}$; (b) ranker $v_4$ hard-rejection crash recall, precision, and OK false-reject rate, showing $16.7\%$ OK false rejections ($15/90$, $5$ SLO-feasible) when transferring Ascend's $\texttt{gmu}>0.905$ rule directly to A100.}
+  \caption{Testbed~A offline white-box ranker audit across four unseen real-hardware pools: (a) global Kendall's $\tau_b$ versus feasible-subset $\tau_{\mathrm{feas}}$; (b) ranker $v_4$ hard-rejection crash recall, precision, and OK false-reject rate, showing $16.7\%$ OK false rejections ($15/90$, of which $5$ met both SLOs) when transferring Ascend's memory-cap rule (above $0.905$) directly to A100.}
   \label{fig:app_fig3}
 \end{figure}
 
